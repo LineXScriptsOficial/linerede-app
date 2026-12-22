@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contato - Revista Line Rede</title>
+  <meta name="description" content="Fale com a redação da Revista Line Rede: dúvidas, correções, sugestões de pauta e pedidos sobre seus dados.">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="navbar"></header>
+  <main class="container">
+    <div class="page-hero">
+      <span class="section-tag">Contato</span>
+      <h1>Fale com a redação</h1>
+      <p>Fale com a redação: sugestões de pauta, correções, suporte ao leitor e parcerias.</p>
+    </div>
+    <article class="legal-content">
+      <h2>Como podemos ajudar</h2>
+      <ul>
+        <li><strong>Sugestão de pauta:</strong> tem um assunto que merece um guia? Conte qual é a dúvida e para quem o texto seria útil.</li>
+        <li><strong>Correção de artigo:</strong> informe o título e o trecho. Apuramos e corrigimos o que for necessário.</li>
+        <li><strong>Suporte ao leitor:</strong> problema para abrir uma página, imagem que não carrega ou dificuldade de navegação no site.</li>
+        <li><strong>Parcerias e publicidade:</strong> propostas comerciais e de conteúdo, que passam por avaliação editorial.</li>
+        <li><strong>Privacidade e dados:</strong> pedidos relacionados à LGPD.</li>
+      </ul>
+      <p>Procuramos responder em poucos dias úteis, pelo e-mail que você informar no formulário.</p>
+      <h2>Envie sua mensagem</h2>
+      <form id="formContato" onsubmit="enviarContato(event)" style="max-width:640px;">
+        <div class="form-group"><label for="nome">Nome</label><input id="nome" class="input" type="text" maxlength="100" required></div>
+        <div class="form-group"><label for="email">E-mail</label><input id="email" class="input" type="email" maxlength="150" required></div>
+        <div class="form-group"><label for="assunto">Assunto</label>
+          <select id="assunto" class="select">
+            <option value="Sugestão de pauta">Sugestão de pauta</option>
+            <option value="Correção de artigo">Correção de artigo</option>
+            <option value="Suporte ao leitor">Suporte ao leitor</option>
+            <option value="Parcerias e publicidade">Parcerias e publicidade</option>
+            <option value="Privacidade e dados (LGPD)">Privacidade e dados (LGPD)</option>
+            <option value="Outro">Outro</option>
+          </select></div>
+        <div class="form-group"><label for="mensagem">Mensagem</label><textarea id="mensagem" class="textarea" maxlength="3000" required></textarea></div>
+        <div style="position:absolute;left:-9999px;" aria-hidden="true"><input id="site" type="text" tabindex="-1" autocomplete="off"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enviar mensagem</button>
+        <div id="contatoMsg" class="alert" style="margin-top:14px;"></div>
+      </form>
+
+      <h2>Pedidos sobre dados pessoais</h2>
+      <p>Você pode pedir acesso, correção ou exclusão dos dados enviados pelo formulário escolhendo o assunto "Privacidade e dados (LGPD)". Mais informações na <a href="/privacidade">Política de Privacidade</a>.</p>
+    </article>
+  </main>
+  <footer class="footer"></footer>
+  <script>
+    async function enviarContato(e) {
+      e.preventDefault();
+      const box = document.getElementById('contatoMsg');
+      box.className = 'alert';
+      try {
+        const r = await fetch('/contato/enviar', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nome: document.getElementById('nome').value,
+            email: document.getElementById('email').value,
+            assunto: document.getElementById('assunto').value,
+            mensagem: document.getElementById('mensagem').value,
+            site: document.getElementById('site').value
+          })
+        });
+        const d = await r.json();
+        box.textContent = d.sucesso ? 'Mensagem enviada. Obrigado pelo contato!' : (d.erro || 'Não foi possível enviar.');
+        box.className = 'alert ' + (d.sucesso ? 'alert-success' : 'alert-error');
+        if (d.sucesso) document.getElementById('formContato').reset();
+      } catch (err) {
+        box.textContent = 'Não foi possível enviar agora. Tente novamente em instantes.';
+        box.className = 'alert alert-error';
+      }
+    }
+  </script>
+</body>
+</html>

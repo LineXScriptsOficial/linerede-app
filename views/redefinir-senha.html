@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Redefinir senha - Line Rede</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/transicao.css">
+  <script src="/js/transicao.js"></script>
+</head>
+<body>
+  <div class="auth-page">
+    <main class="auth-form-side">
+      <div class="auth-card">
+        <a href="/" class="brand auth-brand">
+          <span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>
+          Line Rede
+        </a>
+
+        <div id="passoCarregando">
+          <h2>Redefinir senha</h2>
+          <p class="subtitle">Conferindo seu link...</p>
+        </div>
+
+        <div id="passoForm" hidden>
+          <h2>Criar nova senha</h2>
+          <p class="subtitle">Escolha uma nova senha para a sua conta.</p>
+
+          <form id="redefinirForm">
+            <div class="form-group">
+              <label for="senha">Nova senha (mínimo 6 caracteres)</label>
+              <input class="input" type="password" id="senha" placeholder="Nova senha" minlength="6" required autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="senha2">Repita a nova senha</label>
+              <input class="input" type="password" id="senha2" placeholder="Repita a senha" minlength="6" required autocomplete="new-password">
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btnSubmit" style="width:100%; margin-top:6px;">
+              Salvar nova senha
+            </button>
+
+            <div id="alerta" class="alert" role="alert"></div>
+          </form>
+        </div>
+
+        <div id="passoInvalido" hidden>
+          <div class="auth-status-icon erro" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h2>Link inválido ou expirado</h2>
+          <p class="subtitle">Este link já foi usado ou passou do prazo de 60 minutos. Peça um novo para redefinir sua senha.</p>
+          <a href="/esqueci-senha.html" class="btn btn-primary" style="width:100%;">Pedir novo link</a>
+        </div>
+
+        <div id="passoPronto" hidden>
+          <div class="auth-status-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h2>Senha redefinida</h2>
+          <p class="subtitle">Sua senha foi alterada. Levando você para a tela de entrar em <span id="contagem">5</span> segundos.</p>
+          <a href="/login.html?senha=ok" class="btn btn-primary" style="width:100%;">Entrar na conta agora</a>
+        </div>
+
+        <p class="auth-footer-link" id="rodape">
+          <a href="/login.html">Voltar para entrar</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const token = new URLSearchParams(location.search).get('token') || '';
+    const passos = ['passoCarregando', 'passoForm', 'passoInvalido', 'passoPronto'];
+    function mostrar(id) { passos.forEach((p) => { document.getElementById(p).hidden = p !== id; }); }
+
+    (async () => {
+      if (!/^[a-f0-9]{64}$/.test(token)) return mostrar('passoInvalido');
+      try {
+        const resp = await fetch('/auth/redefinir-senha/validar?token=' + encodeURIComponent(token), { headers: { Accept: 'application/json' } });
+        const dados = await resp.json();
+        mostrar(dados.valido ? 'passoForm' : 'passoInvalido');
+      } catch {
+        mostrar('passoForm');
+      }
+    })();
+
+    const alerta = document.getElementById('alerta');
+    const btn = document.getElementById('btnSubmit');
+
+    function falha(msg) {
+      alerta.textContent = msg;
+      alerta.className = 'alert alert-error';
+      btn.disabled = false;
+      btn.textContent = 'Salvar nova senha';
+    }
+
+    document.getElementById('redefinirForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alerta.className = 'alert';
+      const senha = document.getElementById('senha').value;
+      if (senha !== document.getElementById('senha2').value) return falha('As duas senhas precisam ser iguais.');
+
+      btn.disabled = true;
+      btn.textContent = 'Salvando...';
+      try {
+        const resp = await fetch('/auth/redefinir-senha', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, senha })
+        });
+        const dados = await resp.json();
+        if (dados.erro) return falha(dados.erro);
+
+        mostrar('passoPronto');
+        document.getElementById('rodape').hidden = true;
+        let s = 5;
+        const timer = setInterval(() => {
+          s -= 1;
+          document.getElementById('contagem').textContent = s;
+          if (s <= 0) { clearInterval(timer); window.location.href = '/login.html?senha=ok'; }
+        }, 1000);
+      } catch {
+        falha('Erro de conexão com o servidor.');
+      }
+    });
+  </script>
+</body>
+</html>

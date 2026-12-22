@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Esqueci minha senha - Line Rede</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/transicao.css">
+  <script src="/js/transicao.js"></script>
+</head>
+<body>
+  <div class="auth-page">
+    <main class="auth-form-side">
+      <div class="auth-card">
+        <a href="/" class="brand auth-brand">
+          <span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>
+          Line Rede
+        </a>
+
+        <div id="passoPedir">
+          <h2>Esqueci minha senha</h2>
+          <p class="subtitle">Digite o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.</p>
+
+          <form id="esqueciForm">
+            <div class="form-group">
+              <label for="email">E-mail da conta</label>
+              <input class="input" type="email" id="email" placeholder="seu@gmail.com" required autocomplete="email">
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btnSubmit" style="width:100%; margin-top:6px;">
+              Enviar link de redefinição
+            </button>
+
+            <div id="alerta" class="alert" role="alert"></div>
+          </form>
+        </div>
+
+        <div id="passoEnviado" hidden>
+          <div class="auth-status-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          </div>
+          <h2>Confira seu e-mail</h2>
+          <p class="subtitle" id="textoEnviado"></p>
+          <p class="text-small text-muted" style="margin-bottom:18px;">O link vale por 60 minutos. Se não chegar em alguns minutos, olhe a caixa de spam.</p>
+          <button type="button" class="btn btn-secondary" id="btnReenviar" style="width:100%;">Usar outro e-mail</button>
+        </div>
+
+        <p class="auth-footer-link">
+          Lembrou a senha? <a href="/login.html">Entrar</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('esqueciForm');
+    const alerta = document.getElementById('alerta');
+    const btn = document.getElementById('btnSubmit');
+    const ROTULO = 'Enviar link de redefinição';
+
+    function falha(msg) {
+      alerta.textContent = msg;
+      alerta.className = 'alert alert-error';
+      btn.disabled = false;
+      btn.textContent = ROTULO;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alerta.className = 'alert';
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      const email = document.getElementById('email').value.trim();
+
+      try {
+        const resp = await fetch('/auth/esqueci-senha', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const dados = await resp.json();
+        if (dados.erro) return falha(dados.erro);
+
+        document.getElementById('textoEnviado').textContent =
+          'Se ' + email + ' tiver uma conta na Line Rede, o link para redefinir a senha já está a caminho.';
+        document.getElementById('passoPedir').hidden = true;
+        document.getElementById('passoEnviado').hidden = false;
+      } catch {
+        falha('Erro de conexão com o servidor.');
+      }
+    });
+
+    document.getElementById('btnReenviar').addEventListener('click', () => {
+      document.getElementById('passoEnviado').hidden = true;
+      document.getElementById('passoPedir').hidden = false;
+      btn.disabled = false;
+      btn.textContent = ROTULO;
+    });
+  </script>
+</body>
+</html>

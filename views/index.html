@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Line Rede - Encurte links e ganhe dinheiro com eles</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <meta name="description" content="Encurte links e ganhe dinheiro com eles. Cole seu link, compartilhe onde quiser e receba por cada clique, com saque via PIX.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/transicao.css">
+  <script src="/js/transicao.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="/" class="brand">
+        <span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>
+        Line Rede
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#como-funciona">Como funciona</a></li>
+        <li><a href="#recursos">Painel</a></li>
+        <li><a href="#faq">Dúvidas</a></li>
+        <li><a href="/contato.html">Contato</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="/login.html" class="btn btn-ghost">Entrar</a>
+        <a href="/cadastro.html" class="btn btn-primary btn-sm">Criar conta</a>
+        <button class="menu-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')" aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Encurte links e <span class="text-gradient">ganhe dinheiro</span> com eles</h1>
+          <p>
+            Cole seu link, compartilhe onde quiser e receba por cada clique. O dinheiro cai direto no seu PIX.
+          </p>
+          <div class="hero-cta">
+            <a href="/cadastro.html" class="btn btn-primary btn-lg">Criar conta grátis</a>
+            <a href="/login.html" class="btn btn-secondary btn-lg">Já tenho conta</a>
+          </div>
+          <ul class="hero-facts">
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Cadastro gratuito</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Saque a partir de R$ 20,00</li>
+            <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Pagamento via PIX</li>
+          </ul>
+        </div>
+
+        <div class="hero-panel hero-demo" aria-hidden="true">
+          <div class="demo-label">Seu link</div>
+          <div class="demo-field">https://seusite.com/video-aula-completa</div>
+
+          <div class="demo-label">Etapas antes do destino</div>
+          <div class="demo-steps">
+            <span>1</span><span>2</span><span class="on">3</span><span>4</span><span>5</span><span>6</span><span>7</span>
+          </div>
+
+          <div class="demo-button">Gerar link encurtado</div>
+
+          <div class="demo-result">
+            <div>
+              <div class="demo-result-label">Link pronto para compartilhar</div>
+              <div class="demo-result-url">/r/aula-02</div>
+            </div>
+            <span class="demo-copy">Copiar</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="como-funciona">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Passo a passo</span>
+          <h2>Do link original ao saque no PIX</h2>
+          <p>Três passos entre o seu link e o dinheiro na conta.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="step-number">1</div>
+            <h3>Crie sua conta</h3>
+            <p>Faça seu cadastro gratuito e informe onde você divulga seus links: canal, grupo, site ou rede social.</p>
+          </div>
+          <div class="card">
+            <div class="step-number">2</div>
+            <h3>Encurte e defina as etapas</h3>
+            <p>Cole a URL, escolha um alias se quiser e defina de 1 a 7 etapas. Quanto mais etapas, maior o CPM do link.</p>
+          </div>
+          <div class="card">
+            <div class="step-number">3</div>
+            <h3>Acompanhe e peça seu saque</h3>
+            <p>Veja seus cliques e seu saldo no painel. Ao chegar no valor mínimo, peça o saque na sua chave PIX.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="recursos">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Recursos do painel</span>
+          <h2>O que você encontra no painel</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </div>
+            <h3>Links com nome próprio</h3>
+            <p>Crie links curtos, pause ou edite o destino quando quiser e veja os cliques de cada um.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <h3>Saques via PIX</h3>
+            <p>Cadastre sua chave PIX, peça o saque pelo painel e acompanhe se está pendente, aprovado ou pago.</p>
+          </div>
+
+          <div class="card">
+            <div class="card-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <h3>Gráfico de desempenho</h3>
+            <p>Veja cliques e ganhos por dia nos últimos 7, 14, 30 ou 90 dias e compare com o período anterior.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="faq">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-tag">Dúvidas comuns</span>
+          <h2>Perguntas frequentes</h2>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>O que é CPM?</summary>
+            <div class="faq-answer">CPM é o valor pago a cada 1.000 cliques. Na Line Rede, quanto mais etapas o seu link tiver, maior o CPM e maior o seu ganho por visitante.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Quando meu saldo é creditado?</summary>
+            <div class="faq-answer">O saldo é creditado quando o visitante conclui todas as etapas e chega ao destino do link.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Qual o valor mínimo e como recebo meu saque?</summary>
+            <div class="faq-answer">Os saques são solicitados diretamente na aba Saques do painel via PIX assim que você atingir o valor mínimo exibido na sua conta.</div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Como falo com o suporte da Line Rede?</summary>
+            <div class="faq-answer">Na página de Contato você fala com a gente pelo WhatsApp ou por e-mail.</div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Comece hoje na Line Rede</h2>
+          <p>Crie sua conta em menos de 1 minuto, encurte seus primeiros links e comece a ganhar.</p>
+          <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            <a href="/cadastro.html" class="btn btn-primary btn-lg">Criar minha conta</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="/" class="brand">
+            <span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>
+            Line Rede
+          </a>
+          <p>Encurtador de URLs que paga por clique, com saques via PIX.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navegação</h4>
+          <ul>
+            <li><a href="/#como-funciona">Como funciona</a></li>
+            <li><a href="/#recursos">Painel</a></li>
+            <li><a href="/#faq">Dúvidas</a></li>
+            <li><a href="/sobre.html">Sobre nós</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Conta e Suporte</h4>
+          <ul>
+            <li><a href="/login.html">Entrar no painel</a></li>
+            <li><a href="/cadastro.html">Criar conta</a></li>
+            <li><a href="/contato.html">Contato</a></li>
+            <li><a href="/contato.html">Suporte</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Transparência</h4>
+          <ul>
+            <li><a href="/privacidade.html">Política de Privacidade</a></li>
+            <li><a href="/termos.html">Termos de Uso</a></li>
+            <li><a href="/contato.html">Denunciar abuso</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Line Rede. Todos os direitos reservados.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

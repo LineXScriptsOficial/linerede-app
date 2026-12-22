@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin - Line Rede</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/dashboard.css">
+  <style>
+    .table-wrap{overflow-x:auto}
+    .data-table{width:100%;border-collapse:collapse;font-size:.86rem}
+    .data-table th,.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+    .data-table th{color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
+    .acoes{display:flex;gap:6px;flex-wrap:wrap}
+    .filtros{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  </style>
+  <link rel="stylesheet" href="/css/transicao.css">
+  <script src="/js/transicao.js"></script>
+</head>
+<body>
+<div class="dash-shell">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><a href="/" class="brand"><span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span> Line Rede</a></div>
+    <div class="sidebar-label">Admin Master</div>
+    <ul class="sidebar-nav">
+      <li><button class="sidebar-link active" data-tab="geral" onclick="aba('geral',this)"><span class="sidebar-link-main">Visão Geral</span></button></li>
+      <li><button class="sidebar-link" data-tab="usuarios" onclick="aba('usuarios',this)"><span class="sidebar-link-main">Usuários Cadastrados</span></button></li>
+      <li><button class="sidebar-link" data-tab="saques" onclick="aba('saques',this)"><span class="sidebar-link-main">Saques PIX</span></button></li>
+    </ul>
+    <div class="sidebar-footer">
+      <a href="/dashboard" class="sidebar-link"><span class="sidebar-link-main">Meu painel</span></a>
+      <a href="/auth/logout" class="sidebar-link" style="color:#fca5a5;"><span class="sidebar-link-main">Sair</span></a>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <header class="dash-topbar"><div class="dash-topbar-left"><h1 style="font-size:1.1rem;font-weight:700;">Painel Administrativo</h1></div></header>
+    <main class="dash-content">
+
+      <section class="tab-panel active" id="tab-geral">
+        <div class="kpi-grid" id="kpis"></div>
+        <div class="panel-card" style="margin-top:20px;">
+          <div class="panel-header"><h2>Links com mais cliques</h2></div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Slug</th><th>Título</th><th>Dono</th><th>Cliques</th><th>Inválidos</th><th>Status</th></tr></thead>
+            <tbody id="topLinks"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-usuarios">
+        <div class="panel-card">
+          <div class="filtros"><input class="input search-input" id="busca" placeholder="Buscar por nome ou e-mail..." oninput="buscar()" style="max-width:360px;"></div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Chave PIX</th><th>Saldo</th><th>Sacado</th><th>Links</th><th>Status</th><th>Cadastro</th><th>Ações</th></tr></thead>
+            <tbody id="tbUsuarios"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-saques">
+        <div class="panel-card">
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>ID</th><th>Usuário</th><th>Valor</th><th>Tipo</th><th>Chave PIX</th><th>Titular</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+            <tbody id="tbSaques"></tbody>
+          </table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)fechar()">
+  <div class="modal-box" style="max-height:90vh;overflow-y:auto;">
+    <div class="modal-header"><h3 id="mTitulo"></h3><button class="btn btn-sm btn-ghost" onclick="fechar()">✕</button></div>
+    <div id="mCorpo"></div>
+    <p id="mErro" style="color:#ef4444;font-size:.86rem;margin-top:10px;"></p>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn btn-ghost" onclick="fechar()">Fechar</button><button class="btn btn-primary" id="mOk" onclick="enviarModal()">Confirmar</button></div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const brl = (n) => 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const data = (d) => d ? new Date(d).toLocaleString('pt-BR') : '-';
+let usuarios = [], saques = [], timer;
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+
+async function api(url, opts) {
+  const r = await fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json', Accept: 'application/json' } }, opts));
+  if (r.status === 403 || r.status === 401) { location.href = '/login'; throw new Error('negado'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.erro || 'Erro na requisição');
+  return j;
+}
+
+function aba(nome, btn) {
+  if (window.LR) return LR.durante(() => abaReal(nome, btn), 'Carregando ' + ({ geral: 'visão geral', usuarios: 'usuários', saques: 'saques PIX' }[nome] || 'painel'));
+  abaReal(nome, btn);
+}
+function abaReal(nome, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach((b) => b.classList.remove('active'));
+  $('tab-' + nome).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (nome === 'geral') resumo(); if (nome === 'usuarios') carregarUsuarios(); if (nome === 'saques') carregarSaques();
+}
+
+async function resumo() {
+  const d = await api('/api/admin/resumo');
+  const cards = [
+    ['Usuários', d.total_usuarios, ''], ['Links ativos', d.links_ativos, ''],
+    ['Cliques válidos', d.cliques_validos, d.cliques_invalidos + ' inválidos/suspeitos'],
+    ['Saldos pendentes', brl(d.saldos_pendentes), 'soma dos saldos dos usuários'],
+    ['Saques aguardando', d.saques_aguardando_qtd, brl(d.saques_aguardando_valor)]
+  ];
+  $('kpis').innerHTML = cards.map((c) => `<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">${c[0]}</span></div><div class="kpi-value">${esc(c[1])}</div><div class="kpi-sub">${esc(c[2])}</div></div>`).join('');
+  $('topLinks').innerHTML = d.top_links.map((l) => `<tr><td>/r/${esc(l.slug)}</td><td>${esc(l.titulo || '-')}</td><td>${esc(l.usuario || '-')}<br><small class="text-muted">${esc(l.email || '')}</small></td><td>${l.cliques}</td><td>${l.invalidos}</td><td>${l.ativo ? '<span class="badge badge-green">ativo</span>' : '<span class="badge badge-red">pausado</span>'}</td></tr>`).join('') || '<tr><td colspan="6">Sem links.</td></tr>';
+}
+
+function buscar() { clearTimeout(timer); timer = setTimeout(carregarUsuarios, 300); }
+
+async function carregarUsuarios() {
+  const d = await api('/api/admin/usuarios?q=' + encodeURIComponent($('busca').value.trim()));
+  usuarios = d.usuarios;
+  $('tbUsuarios').innerHTML = usuarios.map((u) => {
+    const bloq = u.status === 'bloqueado';
+    const adm = Number(u.is_admin) === 1;
+    return `<tr><td>${u.id}</td><td>${esc(u.nome)}${adm ? ' <span class="badge badge-cyan">admin</span>' : ''}</td><td>${esc(u.email)}</td><td>${esc(u.telefone || '-')}</td><td>${esc(u.chave_pix || '-')}</td><td>${brl(u.saldo)}${Number(u.saque_liberado) === 1 ? '<br><span class="badge badge-cyan">saque liberado</span>' : ''}</td><td>${brl(u.total_sacado)}</td><td>${u.links_criados}</td>
+      <td>${bloq ? `<span class="badge badge-red" title="${esc(u.motivo_bloqueio || '')}">bloqueado</span><br><small class="text-muted">${esc((u.motivo_bloqueio || '').slice(0, 40))}</small>` : '<span class="badge badge-green">ativo</span>'}</td><td>${data(u.criado_em)}</td>
+      <td><div class="acoes">${adm ? '' : `<button class="btn btn-sm ${bloq ? 'btn-secondary' : 'btn-danger'}" onclick="abrirStatus(${u.id},'${bloq ? 'ativo' : 'bloqueado'}')">${bloq ? 'Desbanir' : 'Banir'}</button>`}<button class="btn btn-sm ${Number(u.saque_liberado) === 1 ? 'btn-primary' : 'btn-secondary'}" onclick="liberarSaque(${u.id}, ${Number(u.saque_liberado) === 1 ? 'false' : 'true'})">${Number(u.saque_liberado) === 1 ? 'Desativar liberação' : 'Liberar saque'}</button><button class="btn btn-sm btn-secondary" onclick="abrirSaldo(${u.id})">Ajustar Saldo</button><button class="btn btn-sm btn-ghost" onclick="abrirAviso(${u.id})">Aviso</button><button class="btn btn-sm btn-ghost" onclick="detalhes(${u.id})">Detalhes</button></div></td></tr>`;
+  }).join('') || '<tr><td colspan="11">Nenhum usuário encontrado.</td></tr>';
+}
+
+let modalCtx = {};
+function modal(titulo, corpo, okTxt, onOk) {
+  $('mTitulo').textContent = titulo; $('mCorpo').innerHTML = corpo;
+  $('mOk').style.display = onOk ? '' : 'none'; $('mOk').textContent = okTxt || 'Confirmar'; modalCtx.onOk = onOk;
+  $('mErro').textContent = ''; $('modal').classList.add('open');
+}
+function fechar() { $('modal').classList.remove('open'); }
+async function enviarModal() {
+  $('mOk').disabled = true;
+  try { await modalCtx.onOk(); } catch (e) { $('mErro').textContent = e.message; }
+  $('mOk').disabled = false;
+}
+const nomeDe = (id) => { const u = usuarios.find((x) => x.id === id); return u ? `${u.nome} (${u.email})` : '#' + id; };
+
+function abrirStatus(id, novo) {
+  const ban = novo === 'bloqueado';
+  modal(ban ? 'Banir usuário' : 'Desbanir usuário',
+    `<p style="margin-bottom:10px;">${esc(nomeDe(id))}</p>
+     <div class="form-group"><label>${ban ? 'Motivo do banimento (o usuário verá)' : 'Observação (opcional)'}</label><textarea class="input" id="fMotivo" rows="3" maxlength="500" placeholder="${ban ? 'Ex: cliques fraudulentos / tráfego bot' : 'Ex: recurso aprovado'}"></textarea></div>
+     ${ban ? '<p class="form-hint">Todos os links dele serão pausados e o login ficará bloqueado.</p>' : '<label style="display:flex;gap:8px;margin-top:8px;"><input type="checkbox" id="fLinks"> Reativar todos os links dele</label>'}`,
+    ban ? 'Banir' : 'Desbanir',
+    async () => {
+      const r = await api(`/api/admin/usuarios/${id}/status`, { method: 'POST', body: JSON.stringify({ status: novo, motivo: $('fMotivo').value, reativar_links: !!($('fLinks') && $('fLinks').checked) }) });
+      fechar(); toast(ban ? `Banido (${r.links_afetados} links pausados)` : `Desbanido (${r.links_afetados} links reativados)`); carregarUsuarios();
+    });
+}
+
+async function liberarSaque(id, liberar) {
+  const msg = liberar ? 'Liberar o saque deste usuário a qualquer hora?' : 'Desativar a liberação? Ele volta a sacar só nos dias definidos (1 a 6).';
+  if (!confirm(msg)) return;
+  try { await api(`/api/admin/usuarios/${id}/saque-liberado`, { method: 'POST', body: JSON.stringify({ liberado: liberar }) }); toast(liberar ? 'Saque liberado' : 'Voltou aos dias definidos'); carregarUsuarios(); } catch (e) { toast(e.message); }
+}
+
+function abrirSaldo(id) {
+  const u = usuarios.find((x) => x.id === id);
+  modal('Ajustar saldo',
+    `<p style="margin-bottom:6px;">${esc(nomeDe(id))}</p><p style="margin-bottom:12px;">Saldo atual: <strong>${brl(u && u.saldo)}</strong></p>
+     <div class="form-group"><label>Operação</label><select class="input" id="fOp"><option value="adicionar">Adicionar saldo (+)</option><option value="remover">Remover saldo (−)</option></select></div>
+     <div class="form-group"><label>Valor (R$)</label><input class="input" id="fValor" inputmode="decimal" placeholder="10,50"></div>
+     <div class="form-group"><label>Motivo (fica no histórico)</label><input class="input" id="fMotivo" maxlength="255" placeholder="Ex: bônus, correção de cliques"></div>`,
+    'Aplicar',
+    async () => {
+      const r = await api(`/api/admin/usuarios/${id}/saldo`, { method: 'POST', body: JSON.stringify({ operacao: $('fOp').value, valor: $('fValor').value, motivo: $('fMotivo').value }) });
+      fechar(); toast('Saldo: ' + brl(r.saldo_anterior) + ' → ' + brl(r.novo_saldo)); carregarUsuarios();
+    });
+}
+
+function abrirAviso(id) {
+  modal('Enviar aviso ao usuário',
+    `<p style="margin-bottom:10px;">${esc(nomeDe(id))}</p>
+     <div class="form-group"><label>Título</label><input class="input" id="fTitulo" maxlength="120" placeholder="Aviso da administração"></div>
+     <div class="form-group"><label>Mensagem</label><textarea class="input" id="fMsg" rows="4" maxlength="1000"></textarea></div>`,
+    'Enviar aviso',
+    async () => {
+      await api(`/api/admin/usuarios/${id}/aviso`, { method: 'POST', body: JSON.stringify({ titulo: $('fTitulo').value, mensagem: $('fMsg').value }) });
+      fechar(); toast('Aviso enviado');
+    });
+}
+
+async function detalhes(id) {
+  const d = await api(`/api/admin/usuarios/${id}/detalhes`);
+  const u = d.usuario;
+  modal('Detalhes: ' + u.nome,
+    `<p>Status: <strong>${esc(u.status)}</strong> · Saldo: <strong>${brl(u.saldo)}</strong></p>
+     ${u.motivo_bloqueio ? `<p style="margin:8px 0;">Motivo do ban: ${esc(u.motivo_bloqueio)} <small>(${data(u.bloqueado_em)})</small></p>` : ''}
+     <h4 style="margin:14px 0 6px;">Avisos enviados</h4>
+     ${d.avisos.map((a) => `<p style="font-size:.84rem;margin-bottom:6px;"><strong>${esc(a.titulo)}</strong> ${a.lido ? '' : '<span class="badge badge-amber">não lido</span>'}<br>${esc(a.mensagem)}<br><small>${data(a.criado_em)}</small></p>`).join('') || '<p class="form-hint">Nenhum.</p>'}
+     <h4 style="margin:14px 0 6px;">Histórico de saldo</h4>
+     ${d.historico_saldo.map((x) => `<p style="font-size:.84rem;margin-bottom:6px;">${x.tipo === 'adicionar' ? '+' : '−'} ${brl(x.valor)} (${brl(x.saldo_anterior)} → ${brl(x.saldo_novo)}) ${esc(x.motivo || '')}<br><small>${data(x.criado_em)}</small></p>`).join('') || '<p class="form-hint">Nenhum ajuste.</p>'}`,
+    null, null);
+}
+
+async function carregarSaques() {
+  const d = await api('/api/admin/saques');
+  saques = d.saques;
+  const cor = { pendente: 'badge-amber', aprovado: 'badge-cyan', pago: 'badge-green', recusado: 'badge-red' };
+  $('tbSaques').innerHTML = saques.map((s) => {
+    const aberto = s.status === 'pendente' || s.status === 'aprovado';
+    return `<tr><td>${s.id}</td><td>${esc(s.usuario || '#' + s.usuario_id)}<br><small class="text-muted">${esc(s.email || '')}</small></td><td>${brl(s.valor)}</td><td>${esc(s.tipo_pix)}</td><td>${esc(s.chave_pix)}</td><td>${esc(s.titular)}</td><td><span class="badge ${cor[s.status] || 'badge-muted'}">${esc(s.status)}</span></td><td>${data(s.criado_em)}</td>
+      <td><div class="acoes"><button class="btn btn-sm btn-ghost" onclick="copiar(${s.id})">Copiar PIX</button>${aberto ? `<button class="btn btn-sm btn-primary" onclick="saque(${s.id},'pago')">Marcar como Pago</button><button class="btn btn-sm btn-danger" onclick="saque(${s.id},'recusado')">Recusar</button>` : ''}</div></td></tr>`;
+  }).join('') || '<tr><td colspan="9">Nenhum saque.</td></tr>';
+}
+
+function copiar(id) {
+  const s = saques.find((x) => x.id === id); if (!s) return;
+  const ok = () => toast('Chave PIX copiada');
+  if (navigator.clipboard) navigator.clipboard.writeText(s.chave_pix).then(ok, () => toast('Falha ao copiar'));
+  else { const t = document.createElement('textarea'); t.value = s.chave_pix; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok(); }
+}
+
+async function saque(id, novo) {
+  let observacao = '';
+  if (novo === 'recusado') { observacao = prompt('Motivo da recusa (opcional). O valor será devolvido ao saldo do usuário:'); if (observacao === null) return; }
+  else if (!confirm('Confirmar que o PIX deste saque já foi pago?')) return;
+  try { await api('/api/admin/saques/' + id, { method: 'POST', body: JSON.stringify({ status: novo, observacao }) }); toast('Saque atualizado'); carregarSaques(); } catch (e) { toast(e.message); }
+}
+
+resumo().catch(() => {});
+</script>
+</body>
+</html>
