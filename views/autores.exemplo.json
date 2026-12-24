@@ -1,0 +1,8 @@
+{
+  "_instrucoes": "Copie este arquivo para autores.json e preencha SOMENTE com pessoas reais que escrevem ou revisam os textos. Chave = categoria ou nome do autor. Sem autores.json, o site usa a caixa padrão da Redação.",
+  "Finanças": {
+    "nome": "Nome Real do Autor",
+    "funcao": "Função real (ex.: repórter de economia)",
+    "bio": "Mini-bio verdadeira, com formação e experiência comprovável."
+  }
+}
