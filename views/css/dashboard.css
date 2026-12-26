@@ -657,3 +657,18 @@
 /* Menu lateral: em tela baixa os itens não encolhem (o logo não perde a ponta da orelha) */
 .sidebar > * { flex-shrink: 0; }
 .sidebar-banner.com-imagem { padding-top: 12px; }
+
+/* ---------- Celular: nada cortado em telas estreitas ---------- */
+.painel .alert a, .painel .alert { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .link-card { grid-template-columns: minmax(0, 1fr); }
+  .link-metrics { grid-column: 1; grid-row: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .link-card .action-btns { grid-column: 1; justify-content: flex-end; }
+  .link-card .link-short a { white-space: normal; overflow-wrap: anywhere; }
+  .link-card .link-dest { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+  .link-card .icon-btn { min-width: 40px; min-height: 40px; }
+}
+/* iPhone dá zoom (e corta a tela) em campos com fonte menor que 16px */
+@media (max-width: 820px) {
+  .painel input, .painel select, .painel textarea, .input, .select { font-size: 16px !important; }
+}
