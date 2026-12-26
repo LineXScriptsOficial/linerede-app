@@ -4,10 +4,10 @@ const DIA_MS = 24 * 60 * 60 * 1000;
 
 const NIVEIS_PADRAO = [
   { nome: 'Bronze', cliques: 0, bonus: 0 },
-  { nome: 'Prata', cliques: 1000, bonus: 0 },
-  { nome: 'Ouro', cliques: 5000, bonus: 0 },
-  { nome: 'Platina', cliques: 20000, bonus: 0 },
-  { nome: 'Diamante', cliques: 50000, bonus: 0 }
+  { nome: 'Prata', cliques: 1000, bonus: 3, premio: 1 },
+  { nome: 'Ouro', cliques: 5000, bonus: 5, premio: 5 },
+  { nome: 'Platina', cliques: 20000, bonus: 8, premio: 20 },
+  { nome: 'Diamante', cliques: 50000, bonus: 12, premio: 60 }
 ];
 
 const REGRAS_PADRAO = {
@@ -65,7 +65,8 @@ function normalizarNiveis(lista) {
     const bonus = Number(n && n.bonus);
     if (nome.length < 2 || !Number.isFinite(cliques) || vistos.has(nome.toLowerCase())) continue;
     vistos.add(nome.toLowerCase());
-    limpos.push({ nome, cliques, bonus: Number.isFinite(bonus) ? Math.min(100, Math.max(0, bonus)) : 0 });
+    const premio = Number(n && n.premio);
+    limpos.push({ nome, cliques, ...(premio > 0 ? { premio } : {}), bonus: Number.isFinite(bonus) ? Math.min(100, Math.max(0, bonus)) : 0 });
   }
   if (limpos.length < 2) return NIVEIS_PADRAO.map((n) => ({ ...n }));
   limpos.sort((a, b) => a.cliques - b.cliques);
@@ -93,7 +94,7 @@ function nivel(cliquesValidos, niveis, manual = null) {
     progresso = Math.min(100, Math.max(0, Math.round(((cliques - atual.cliques) / faixa) * 100)));
     proximo = { nome: seguinte.nome, cliques: seguinte.cliques, faltam: Math.max(0, seguinte.cliques - cliques), bonus: seguinte.bonus };
   }
-  return { indice, numero: indice + 1, total: lista.length, nome: atual.nome, bonus: atual.bonus, cliques, manual: ehManual, progresso, proximo };
+  return { indice, numero: indice + 1, total: lista.length, nome: atual.nome, bonus: atual.bonus, premio: atual.premio, cliques, manual: ehManual, progresso, proximo };
 }
 
 // Critérios para o selo de verificado. dados = { dias, cliques_validos, links, saques_pagos, tem_pix, tem_foto, status }

@@ -22,6 +22,8 @@ const VIEWS = path.join(__dirname, 'views');
 
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
+// Um pedido malformado não pode derrubar o servidor inteiro
+process.on('unhandledRejection', (err) => console.error('Erro não tratado:', err));
 
 // Chaves fracas ou ausentes deixam sessões e etapas falsificáveis: avisa logo na inicialização
 (function conferirChaves() {
@@ -43,6 +45,7 @@ app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('X-Frame-Options', 'SAMEORIGIN');
+  res.set('Content-Security-Policy', "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'");
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
   res.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
@@ -51,10 +54,22 @@ app.use((req, res, next) => {
   }
   next();
 });
+// URLs sem .html: /dashboard.html vira /dashboard
+app.use((req, res, next) => {
+  if ((req.method !== 'GET' && req.method !== 'HEAD') || !/\.html$/i.test(req.path)) return next();
+  const limpo = req.path.slice(0, -5).replace(/\/index$/i, '/').replace(/^[\/\\]+/, '/') || '/';
+  res.redirect(301, limpo + req.originalUrl.slice(req.path.length));
+});
 // Limite maior para aceitar a foto de perfil (já reduzida no navegador)
 app.use(express.json({ limit: '400kb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+// Os formulários só enviam textos, números e sim/não nos campos de conta e links
+app.use(['/auth', '/links', '/financeiro', '/contato'], (req, res, next) => {
+  const ruim = Object.values(req.body || {}).some((v) => v !== null && typeof v === 'object');
+  if (ruim) return res.status(400).json({ erro: 'Dados inválidos.' });
+  next();
+});
 
 // ---------- Configurações do painel admin e modo manutenção ----------
 // As configurações ficam no banco; o cache é renovado no máximo a cada 8 segundos.
@@ -158,7 +173,7 @@ app.get(['/login', '/login.html'], (req, res, next) => {
     const token = req.cookies && req.cookies.token;
     if (token && !req.query.senha) {
       require('jsonwebtoken').verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-      return res.redirect('/dashboard.html');
+      return res.redirect('/dashboard');
     }
   } catch (_) { res.clearCookie('token'); }
   next();
@@ -226,7 +241,7 @@ app.get('/sitemap.xml', (req, res) => {
 app.use('/api/admin', seguranca.protegerOrigem);
 app.use('/', adminRoutes);
 
-app.use(express.static(VIEWS, { index: false }));
+app.use(express.static(VIEWS, { index: false, extensions: ['html'] }));
 
 // Painel e dados da conta nunca ficam guardados no navegador ou em intermediários,
 // e só aceitam alterações vindas do próprio site

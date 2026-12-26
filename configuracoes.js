@@ -24,6 +24,8 @@ const PADRAO = {
   // Níveis
   niveis: JSON.stringify(conta.NIVEIS_PADRAO),
   // Verificação
+  verif_bonus: '5',
+  verif_saque_minimo: '10',
   verif_automatica: '0',
   verif_min_dias: String(conta.REGRAS_PADRAO.verif_min_dias),
   verif_min_cliques: String(conta.REGRAS_PADRAO.verif_min_cliques),
@@ -138,6 +140,8 @@ function validar(entrada, atuais = cache) {
     faixa('saque_dia_fim', 1, 31, 'Último dia de saque', false),
     faixa('selo_intermediario_dias', 1, 3650, 'Dias para Intermediário', false),
     faixa('selo_veterano_dias', 2, 3650, 'Dias para Veterano', false),
+    faixa('verif_bonus', 0, 100, 'Bônus do verificado', false, 2),
+    faixa('verif_saque_minimo', 1, 100000, 'Saque mínimo do verificado', false, 2),
     faixa('verif_min_dias', 0, 3650, 'Dias mínimos de conta', false),
     faixa('verif_min_cliques', 0, 100000000, 'Cliques mínimos', false),
     faixa('verif_min_links', 0, 100000, 'Links mínimos', false),
@@ -163,7 +167,9 @@ function validar(entrada, atuais = cache) {
       nomes.add(nome.toLowerCase());
       if (!Number.isFinite(cliques) || cliques < 0 || cliques > 1000000000) return falha(`Nível "${nome}": cliques inválidos.`);
       if (!Number.isFinite(bonus) || bonus < 0 || bonus > 100) return falha(`Nível "${nome}": o bônus deve ficar entre 0 e 100%.`);
-      limpa.push({ nome, cliques: Math.floor(cliques), bonus: Number(bonus.toFixed(2)) });
+      const premio = String(lista[i].premio == null ? '' : lista[i].premio).trim() === '' ? 0 : lerNumero(lista[i].premio);
+      if (!Number.isFinite(premio) || premio < 0 || premio > 100000) return falha(`Nível "${nome}": prêmio inválido.`);
+      limpa.push({ nome, ...(premio > 0 ? { premio: Number(premio.toFixed(2)) } : {}), cliques: Math.floor(cliques), bonus: Number(bonus.toFixed(2)) });
     }
     if (limpa[0].cliques !== 0) return falha('O primeiro nível precisa começar em 0 cliques.');
     for (let i = 1; i < limpa.length; i++) {

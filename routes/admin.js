@@ -224,7 +224,7 @@ router.post('/api/admin/usuarios/:id/link-senha', isAdmin, async (req, res) => {
     const hash = crypto.createHash('sha256').update(token).digest('hex');
     await db.query('UPDATE usuarios SET reset_token_hash = ?, reset_expira = DATE_ADD(NOW(), INTERVAL 60 MINUTE) WHERE id = ?', [hash, id]);
     await registrar(req, 'link_senha', u[0].email, null);
-    res.json({ sucesso: true, nome: u[0].nome, link: `${baseEncurtador(req)}/redefinir-senha.html?token=${token}`, validade_min: 60 });
+    res.json({ sucesso: true, nome: u[0].nome, link: `${baseEncurtador(req)}/redefinir-senha?token=${token}`, validade_min: 60 });
   } catch (err) { erro(res, err, 'Erro ao gerar o link.'); }
 });
 

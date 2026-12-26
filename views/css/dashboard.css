@@ -624,3 +624,36 @@
 .verif-item.ok small { color: var(--n-ff); }
 .verif-acao { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .verif-acao .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ---------- Celular: nada cortado ---------- */
+@media (max-width: 640px) {
+  .kpi-value, .stats-foot strong, .links-summary strong, .link-title-row h4, .link-short a, .link-dest, .link-cell-url,
+  .profile-head-info h2, .profile-head-info p, .profile-head-info h2 > #perfilNomeTitulo, .cv-info strong {
+    white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; min-width: 0; max-width: 100%;
+  }
+  .btn-novo-link.compacto { font-size: 0; gap: 0; padding: 10px; }
+  .top-profile-saldo { font-size: .72rem; }
+  .convite-link-row .input { font-size: .74rem; text-overflow: clip; }
+  .input, select, textarea { max-width: 100%; }
+  input.input, select.input, textarea.input { font-size: 16px; } /* evita o zoom automático do iPhone */
+  .convite-link-row input.input { font-size: .74rem; }
+  /* tabelas viram cartões */
+  .data-table, .data-table tbody, .data-table tr, .data-table td { display: block; width: 100%; min-width: 0 !important; }
+  .data-table thead { display: none; }
+  .data-table tr { padding: 10px 0; border-bottom: 1px solid #262626; }
+  .data-table td { position: relative; display: block; border: 0; padding: 5px 10px 5px 42%; min-height: 30px; text-align: right; white-space: normal; overflow-wrap: anywhere; }
+  .data-table td[data-label]::before { content: attr(data-label); position: absolute; left: 10px; top: 7px; max-width: 36%; color: #8a8a8a; font-size: .75rem; text-align: left; }
+  .data-table tr[hidden] { display: none; }
+  .data-table td[colspan] { padding-left: 10px; text-align: center; }
+}
+@media (max-width: 380px) { .top-profile-saldo { font-size: .66rem; } }
+
+.notif-item { overflow-wrap: anywhere; }
+@media (max-width: 420px) {
+  .top-profile-saldo { font-size: 0; }
+  .top-profile-saldo strong { font-size: .76rem; }
+}
+
+/* Menu lateral: em tela baixa os itens não encolhem (o logo não perde a ponta da orelha) */
+.sidebar > * { flex-shrink: 0; }
+.sidebar-banner.com-imagem { padding-top: 12px; }

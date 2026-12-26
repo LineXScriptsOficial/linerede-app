@@ -785,3 +785,21 @@ table.data-table tbody tr:hover { background: rgba(var(--ink), 0.015); }
 .auth-row .auth-forgot { margin: 0; }
 .auth-check { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; user-select: none; }
 .auth-check input { width: 17px; height: 17px; accent-color: var(--n-ff); cursor: pointer; }
+
+/* Celular estreito: botões do topo não passam por cima do logo */
+@media (max-width: 400px) {
+  .navbar .brand, .navbar .brand-icon { flex-shrink: 0; width: 86px; min-width: 0; }
+  .navbar .brand-logo { width: 86px; max-width: 86px; height: auto; object-fit: contain; }
+  .navbar .nav-actions { gap: 6px; }
+  .navbar .nav-actions .btn-primary { padding-left: 10px; padding-right: 10px; }
+}
+
+/* Início no computador: painel compacto, na altura do texto e inteiro na tela */
+@media (min-width: 961px) {
+  .hero { padding: 36px 0; }
+  .hero-grid { align-items: center; }
+  .hero-chart { padding: 20px 22px; gap: 12px; }
+  .hero-chart .hc-graf { height: 130px; }
+  .hero-chart .hc-stats div { padding: 8px 12px; }
+  .hero-chart .hc-pix { display: none; }
+}

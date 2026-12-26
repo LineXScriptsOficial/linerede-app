@@ -187,6 +187,11 @@ async function inicializarBanco() {
     saque_minimo: process.env.SAQUE_MINIMO,
     indicacao_percentual: process.env.INDICACAO_PERCENTUAL
   });
+  // Aplica uma única vez o novo saque mínimo de R$ 6 (depois o painel admin continua mandando)
+  const [marca] = await db.query("INSERT IGNORE INTO configuracoes (chave, valor) VALUES ('migracao_saque_6', '1')");
+  if (marca.affectedRows) {
+    await db.query("INSERT INTO configuracoes (chave, valor) VALUES ('saque_minimo', '6') ON DUPLICATE KEY UPDATE valor = '6'");
+  }
 }
 
 module.exports = inicializarBanco;

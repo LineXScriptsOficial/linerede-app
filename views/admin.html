@@ -120,6 +120,8 @@
         <div class="panel-card">
           <div class="panel-header"><div><h2>Critérios para ser verificado</h2><p>O usuário vê esta lista no painel dele e só consegue pedir quando cumpre tudo. Use 0 para desligar um critério.</p></div></div>
           <div class="campos">
+            <div class="campo"><label>Recompensa: bônus do verificado (%)</label><input class="input" id="c_verif_bonus" inputmode="decimal"></div>
+            <div class="campo"><label>Recompensa: saque mínimo do verificado (R$)</label><input class="input" id="c_verif_saque_minimo" inputmode="decimal"></div>
             <div class="campo"><label>Dias mínimos de conta</label><input class="input" id="c_verif_min_dias" inputmode="numeric"></div>
             <div class="campo"><label>Cliques válidos mínimos</label><input class="input" id="c_verif_min_cliques" inputmode="numeric"></div>
             <div class="campo"><label>Links criados mínimos</label><input class="input" id="c_verif_min_links" inputmode="numeric"></div>
@@ -130,7 +132,7 @@
             <div class="interruptor"><div><strong>Exigir foto de perfil</strong></div><label class="chave"><input type="checkbox" id="c_verif_exige_foto"><span></span></label></div>
             <div class="interruptor"><div><strong>Verificação automática</strong><small>Ligada: quem cumpre todos os critérios recebe o selo na hora, sem passar pela sua análise.</small></div><label class="chave"><input type="checkbox" id="c_verif_automatica"><span></span></label></div>
           </div>
-          <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['verif_min_dias','verif_min_cliques','verif_min_links','verif_min_saques','verif_exige_pix','verif_exige_foto','verif_automatica'])">Salvar critérios</button></div>
+          <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['verif_bonus','verif_saque_minimo','verif_min_dias','verif_min_cliques','verif_min_links','verif_min_saques','verif_exige_pix','verif_exige_foto','verif_automatica'])">Salvar critérios</button></div>
         </div>
       </section>
 
@@ -139,7 +141,7 @@
           <div class="panel-card">
             <div class="panel-header"><div><h2>Níveis da conta</h2><p>O nível sobe com os cliques válidos. O bônus é um acréscimo sobre o ganho de cada clique; deixe 0 para não pagar bônus.</p></div></div>
             <div class="niveis-linhas">
-              <div class="nivel-linha nivel-cab"><span></span><span>Nome</span><span>Cliques válidos</span><span>Bônus %</span><span></span></div>
+              <div class="nivel-linha nivel-cab"><span></span><span>Nome</span><span>Cliques válidos</span><span>Bônus %</span><span>Prêmio R$</span><span></span></div>
               <div id="niveisLinhas" class="niveis-linhas"></div>
             </div>
             <div class="salvar-linha"><button class="btn btn-secondary" onclick="adicionarNivel()">Adicionar nível</button><button class="btn btn-primary" onclick="salvarNiveis()">Salvar níveis</button></div>
@@ -582,13 +584,13 @@ async function salvarConfig(chaves) {
 function adicionarNivel(n) {
   const linha = document.createElement('div');
   linha.className = 'nivel-linha';
-  linha.innerHTML = `<span class="n"></span><input class="input nNome" maxlength="20" placeholder="Nome" value="${esc(n ? n.nome : '')}"><input class="input nCliques" inputmode="numeric" placeholder="0" value="${n ? n.cliques : ''}"><input class="input nBonus" inputmode="decimal" placeholder="0" value="${n ? String(n.bonus).replace('.', ',') : '0'}"><button type="button" class="rem" title="Remover nível" onclick="this.parentNode.remove();numerarNiveis()">✕</button>`;
+  linha.innerHTML = `<span class="n"></span><input class="input nNome" maxlength="20" placeholder="Nome" value="${esc(n ? n.nome : '')}"><input class="input nCliques" inputmode="numeric" placeholder="0" value="${n ? n.cliques : ''}"><input class="input nBonus" inputmode="decimal" placeholder="0" value="${n ? String(n.bonus).replace('.', ',') : '0'}"><input class="input nPremio" inputmode="decimal" placeholder="0" value="${n ? String(n.premio || 0).replace('.', ',') : '0'}"><button type="button" class="rem" title="Remover nível" onclick="this.parentNode.remove();numerarNiveis()">✕</button>`;
   $('niveisLinhas').appendChild(linha);
   numerarNiveis();
 }
 function numerarNiveis() { document.querySelectorAll('#niveisLinhas .nivel-linha .n').forEach((e, i) => { e.textContent = i + 1; }); }
 async function salvarNiveis() {
-  const niveis = [...document.querySelectorAll('#niveisLinhas .nivel-linha')].map((l) => ({ nome: l.querySelector('.nNome').value, cliques: l.querySelector('.nCliques').value, bonus: l.querySelector('.nBonus').value }));
+  const niveis = [...document.querySelectorAll('#niveisLinhas .nivel-linha')].map((l) => ({ nome: l.querySelector('.nNome').value, cliques: l.querySelector('.nCliques').value, bonus: l.querySelector('.nBonus').value, premio: l.querySelector('.nPremio').value }));
   try {
     const d = await post('/api/admin/config', { niveis });
     config = d.config; preencherConfig(); toast('Níveis salvos');
@@ -644,5 +646,6 @@ async function carregarRegistro() {
 
 tentar(resumo);
 </script>
+  <script src="/js/tabelas.js"></script>
 </body>
 </html>

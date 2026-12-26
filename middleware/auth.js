@@ -11,8 +11,8 @@ async function autenticar(req, res, next) {
 
   if (!token) {
     return isApi
-      ? res.status(401).json({ erro: 'Não autenticado.', redirect: '/login.html' })
-      : res.redirect('/login.html');
+      ? res.status(401).json({ erro: 'Não autenticado.', redirect: '/login' })
+      : res.redirect('/login');
   }
 
   try {
@@ -22,16 +22,16 @@ async function autenticar(req, res, next) {
       if (r.length && r[0].status === 'bloqueado') {
         res.clearCookie('token');
         return isApi
-          ? res.status(403).json({ erro: 'Conta bloqueada.' + (r[0].motivo_bloqueio ? ' Motivo: ' + r[0].motivo_bloqueio : '') + ' Entre em contato com o suporte.', redirect: '/login.html' })
-          : res.redirect('/login.html');
+          ? res.status(403).json({ erro: 'Conta bloqueada.' + (r[0].motivo_bloqueio ? ' Motivo: ' + r[0].motivo_bloqueio : '') + ' Entre em contato com o suporte.', redirect: '/login' })
+          : res.redirect('/login');
       }
     } catch (_) { /* coluna ainda não migrada: segue */ }
     req.usuario = dados;
     next();
   } catch (err) {
     return isApi
-      ? res.status(401).json({ erro: 'Sessão expirada.', redirect: '/login.html' })
-      : res.redirect('/login.html');
+      ? res.status(401).json({ erro: 'Sessão expirada.', redirect: '/login' })
+      : res.redirect('/login');
   }
 }
 

@@ -1,4 +1,5 @@
 const express = require('express');
+const bcrypt = require('bcryptjs');
 const router = express.Router();
 const db = require('../db');
 const autenticar = require('../middleware/auth');
@@ -17,8 +18,14 @@ function chavePixValida(tipo, chave) {
 }
 
 // Saque mínimo definido no painel admin; sem ele, vale o do .env
-function obterSaqueMinimo() {
-  return cfgSite.numero('saque_minimo', parseFloat(process.env.SAQUE_MINIMO || '20.00'));
+// Conta verificada tem um mínimo menor
+async function obterSaqueMinimo(usuarioId) {
+  const base = cfgSite.numero('saque_minimo', parseFloat(process.env.SAQUE_MINIMO || '6.00'));
+  try {
+    const [r] = await db.query('SELECT verificado FROM usuarios WHERE id = ?', [usuarioId]);
+    if (r.length && Number(r[0].verificado) === 1) return Math.min(base, cfgSite.numero('verif_saque_minimo', 10));
+  } catch (_) { /* segue com o mínimo normal */ }
+  return base;
 }
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -56,7 +63,7 @@ async function saqueLiberado(conn, usuarioId) {
 router.get('/saques', autenticar, async (req, res) => {
   try {
     const [[usuario]] = await db.query(
-      'SELECT nome, saldo, tipo_pix, chave_pix FROM usuarios WHERE id = ?',
+      'SELECT saldo, tipo_pix, chave_pix, pix_titular FROM usuarios WHERE id = ?',
       [req.usuario.id]
     );
 
@@ -80,14 +87,14 @@ router.get('/saques', autenticar, async (req, res) => {
 
     res.json({
       saldo_disponivel: Number(usuario ? usuario.saldo : 0),
-      saque_minimo: obterSaqueMinimo(),
+      saque_minimo: await obterSaqueMinimo(req.usuario.id),
       janela_saque: janelaSaque(await saqueLiberado(db, req.usuario.id)),
       total_pago: Number(totais.total_pago || 0),
       total_pendente: Number(totais.total_pendente || 0),
       pix_salvo: {
         tipo_pix: usuario?.tipo_pix || 'cpf',
         chave_pix: usuario?.chave_pix || '',
-        titular: usuario?.nome || ''
+        titular: usuario?.pix_titular || ''
       },
       historico
     });
@@ -97,121 +104,88 @@ router.get('/saques', autenticar, async (req, res) => {
   }
 });
 
-// Solicitar novo saque via PIX
-router.post('/sacar', autenticar, async (req, res) => {
-  const valor = Number(parseFloat(req.body.valor).toFixed(2));
-  const tipoPix = String(req.body.tipo_pix || '').trim();
-  const chavePix = String(req.body.chave_pix || '').trim();
-  const titular = String(req.body.titular || '').trim();
-  const minimo = obterSaqueMinimo();
+const erroHttp = (status, msg) => Object.assign(new Error(msg), { status });
 
-  if (!seguranca.limitar('sacar:' + req.usuario.id, 6, 60 * 60 * 1000)) {
-    return res.status(429).json({ erro: 'Muitos pedidos de saque em pouco tempo. Tente de novo mais tarde.' });
+// Confere os dados PIX e grava na conta. Exige a senha sempre que algo muda, para que
+// uma sessão roubada ou um aparelho esquecido aberto não consiga desviar o pagamento.
+// Deve rodar dentro de uma transação: a linha do usuário fica travada até o fim.
+async function conferirDadosPix(conn, usuarioId, body) {
+  const texto = (v) => (typeof v === 'string' ? v.trim() : '');
+  const tipo = texto(body.tipo_pix);
+  const chave = texto(body.chave_pix);
+  const titular = texto(body.titular).replace(/\s+/g, ' ');
+  if (!chave || chave.length > 140 || !chavePixValida(tipo, chave)) throw erroHttp(400, 'A chave PIX não combina com o tipo escolhido.');
+  if (titular.length < 5 || titular.length > 120 || !/^[\p{L}\p{M} .&'-]+$/u.test(titular) || !titular.includes(' ')) {
+    throw erroHttp(400, 'Informe o nome completo do titular da conta bancária.');
   }
+  const [[u]] = await conn.query('SELECT saldo, status, senha_hash, tipo_pix, chave_pix, pix_titular FROM usuarios WHERE id = ? FOR UPDATE', [usuarioId]);
+  if (!u || u.status === 'bloqueado') throw erroHttp(403, 'Conta sem permissão para esta operação.');
+  if (u.tipo_pix !== tipo || u.chave_pix !== chave || u.pix_titular !== titular) {
+    const senha = typeof body.senha === 'string' ? body.senha : '';
+    if (!senha) throw erroHttp(400, 'Digite a senha da conta para salvar novos dados de pagamento.');
+    if (!seguranca.limitar('senha-pix:' + usuarioId, 5, 15 * 60 * 1000)) throw erroHttp(429, 'Muitas tentativas. Aguarde 15 minutos.');
+    if (senha.length > 128 || !(await bcrypt.compare(senha, u.senha_hash))) throw erroHttp(400, 'Senha incorreta.');
+    const [outros] = await conn.query('SELECT id FROM usuarios WHERE chave_pix = ? AND id <> ? LIMIT 1', [chave, usuarioId]);
+    if (outros.length) throw erroHttp(400, 'Esta chave PIX já está em outra conta. Fale com o suporte.');
+    await conn.query('UPDATE usuarios SET tipo_pix = ?, chave_pix = ?, pix_titular = ? WHERE id = ?', [tipo, chave, titular, usuarioId]);
+  }
+  return { saldo: Number(u.saldo || 0), tipo, chave, titular };
+}
 
-  const janela = janelaSaque(await saqueLiberado(db, req.usuario.id));
-  if (!janela.aberta) {
-    return res.status(403).json({ erro: janela.mensagem });
-  }
-
-  const tiposPermitidos = ['cpf', 'cnpj', 'email', 'telefone', 'aleatoria'];
-  if (!tiposPermitidos.includes(tipoPix)) {
-    return res.status(400).json({ erro: 'Selecione um tipo de chave PIX válido.' });
-  }
-  if (!chavePix || chavePix.length < 4 || chavePix.length > 140) {
-    return res.status(400).json({ erro: 'Informe a chave PIX corretamente.' });
-  }
-  if (!chavePixValida(tipoPix, chavePix)) {
-    return res.status(400).json({ erro: 'A chave PIX não combina com o tipo escolhido. Confira e tente de novo.' });
-  }
-  if (!titular || titular.length < 3 || titular.length > 120) {
-    return res.status(400).json({ erro: 'Informe o nome do titular da conta PIX.' });
-  }
-  if (!Number.isFinite(valor) || valor < minimo) {
-    return res.status(400).json({
-      erro: `O valor mínimo para saque é R$ ${minimo.toFixed(2).replace('.', ',')}.`
-    });
-  }
-
+async function emTransacao(res, tarefa) {
   let conn;
   try {
     conn = await db.getConnection();
     await conn.beginTransaction();
-
-    const [rows] = await conn.query(
-      'SELECT saldo FROM usuarios WHERE id = ? FOR UPDATE',
-      [req.usuario.id]
-    );
-    if (rows.length === 0) {
-      await conn.rollback();
-      return res.status(404).json({ erro: 'Usuário não encontrado.' });
-    }
-
-    const saldoAtual = Number(rows[0].saldo || 0);
-    if (saldoAtual < valor) {
-      await conn.rollback();
-      return res.status(400).json({
-        erro: `Saldo insuficiente. Disponível: R$ ${saldoAtual.toFixed(2).replace('.', ',')}.`
-      });
-    }
-
-    await conn.query(
-      'UPDATE usuarios SET saldo = saldo - ?, tipo_pix = ?, chave_pix = ? WHERE id = ?',
-      [valor, tipoPix, chavePix, req.usuario.id]
-    );
-
-    const [insertRes] = await conn.query(
-      `INSERT INTO saques (usuario_id, valor, tipo_pix, chave_pix, titular, status)
-       VALUES (?, ?, ?, ?, ?, 'pendente')`,
-      [req.usuario.id, valor, tipoPix, chavePix, titular]
-    );
-
+    const resposta = await tarefa(conn);
     await conn.commit();
-
-    res.json({
-      sucesso: true,
-      saque_id: insertRes.insertId,
-      novo_saldo: Number((saldoAtual - valor).toFixed(4))
-    });
+    res.json(resposta);
   } catch (err) {
     if (conn) await conn.rollback();
-    console.error(err);
-    res.status(500).json({ erro: 'Erro ao processar solicitação de saque.' });
+    if (!err.status) console.error(err);
+    res.status(err.status || 500).json({ erro: err.status ? err.message : 'Erro ao processar. Tente novamente.' });
   } finally {
     if (conn) conn.release();
   }
+}
+
+// Salvar os dados de pagamento sem pedir saque
+router.put('/dados-pix', autenticar, async (req, res) => {
+  if (!seguranca.limitar('dados-pix:' + req.usuario.id, 10, 60 * 60 * 1000)) return res.status(429).json({ erro: 'Muitas alterações. Tente mais tarde.' });
+  await emTransacao(res, async (conn) => {
+    await conferirDadosPix(conn, req.usuario.id, req.body || {});
+    return { sucesso: true };
+  });
 });
 
-// Dados para a aba de Premiações (estrutura pronta para ativação)
-router.get('/premiacoes', autenticar, async (req, res) => {
-  try {
-    const [[stats]] = await db.query(
-      `SELECT COALESCE(SUM(CASE WHEN c.concluido = 1 AND c.valido = 1 THEN 1 ELSE 0 END), 0) AS cliques_validos
-       FROM cliques_log c
-       JOIN links l ON l.id = c.link_id
-       WHERE l.usuario_id = ?`,
-      [req.usuario.id]
-    );
-
-    const cliquesValidos = Number(stats.cliques_validos || 0);
-
-    const metas = [
-      { id: 1, nivel: 'Bronze', meta_cliques: 1000, premio: 'Bônus R$ 5,00', descricao: 'Primeira marca de 1.000 cliques válidos concluídos.' },
-      { id: 2, nivel: 'Prata', meta_cliques: 5000, premio: 'Bônus R$ 25,00', descricao: 'Volume consistente de 5.000 acessos verificados.' },
-      { id: 3, nivel: 'Ouro', meta_cliques: 20000, premio: 'Bônus R$ 120,00', descricao: 'Criador destaque com 20.000 cliques válidos.' },
-      { id: 4, nivel: 'Diamante', meta_cliques: 50000, premio: 'Bônus R$ 350,00 + eCPM VIP', descricao: 'Nível máximo com prioridade no suporte e taxa diferenciada.' }
-    ];
-
-    res.json({
-      programa_ativo: false,
-      aviso: 'O programa de premiações da Line Rede está em fase de configuração e será liberado em breve.',
-      cliques_validos: cliquesValidos,
-      metas
-    });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ erro: 'Erro ao carregar premiações.' });
+// Solicitar novo saque via PIX
+router.post('/sacar', autenticar, async (req, res) => {
+  if (!seguranca.limitar('sacar:' + req.usuario.id, 6, 60 * 60 * 1000)) {
+    return res.status(429).json({ erro: 'Muitos pedidos de saque em pouco tempo. Tente de novo mais tarde.' });
   }
+  await emTransacao(res, async (conn) => {
+    const janela = janelaSaque(await saqueLiberado(conn, req.usuario.id));
+    if (!janela.aberta) throw erroHttp(403, janela.mensagem);
+
+    const bruto = String(req.body.valor).replace(',', '.').trim();
+    if (!/^\d{1,6}(\.\d{1,2})?$/.test(bruto)) throw erroHttp(400, 'Informe um valor válido, com até 2 casas decimais.');
+    const valor = Number(bruto);
+    const minimo = await obterSaqueMinimo(req.usuario.id);
+    if (valor < minimo) throw erroHttp(400, `O valor mínimo para saque é R$ ${minimo.toFixed(2).replace('.', ',')}.`);
+
+    const d = await conferirDadosPix(conn, req.usuario.id, req.body);
+    // Um pedido em aberto por vez (a linha do usuário está travada, então não há corrida)
+    const [abertos] = await conn.query("SELECT id FROM saques WHERE usuario_id = ? AND status IN ('pendente','aprovado') LIMIT 1", [req.usuario.id]);
+    if (abertos.length) throw erroHttp(400, 'Você já tem um saque em análise. Aguarde o pagamento para pedir outro.');
+
+    const [upd] = await conn.query('UPDATE usuarios SET saldo = saldo - ? WHERE id = ? AND saldo >= ?', [valor, req.usuario.id, valor]);
+    if (!upd.affectedRows) throw erroHttp(400, 'Saldo insuficiente.');
+    const [ins] = await conn.query(
+      "INSERT INTO saques (usuario_id, valor, tipo_pix, chave_pix, titular, status) VALUES (?, ?, ?, ?, ?, 'pendente')",
+      [req.usuario.id, valor, d.tipo, d.chave, d.titular]
+    );
+    return { sucesso: true, saque_id: ins.insertId, novo_saldo: Number((d.saldo - valor).toFixed(4)) };
+  });
 });
 
 module.exports = router;

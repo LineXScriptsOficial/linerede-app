@@ -51,7 +51,7 @@
         </div>
 
         <p class="auth-footer-link">
-          Lembrou a senha? <a href="/login.html">Entrar</a>
+          Lembrou a senha? <a href="/login">Entrar</a>
         </p>
       </div>
     </main>
@@ -88,7 +88,7 @@
           falha(dados.erro);
           if (dados.contato) {
             const a = document.createElement('a');
-            a.href = '/contato.html'; a.textContent = ' Abrir Contato'; a.style.fontWeight = '700'; a.style.textDecoration = 'underline';
+            a.href = '/contato'; a.textContent = ' Abrir Contato'; a.style.fontWeight = '700'; a.style.textDecoration = 'underline';
             alerta.appendChild(a);
           }
           return;

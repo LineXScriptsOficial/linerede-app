@@ -7,6 +7,7 @@ const contaServico = require('../contaServico');
 
 router.get('/status', autenticar, async (req, res) => {
   try {
+    await contaServico.pagarPremios(req.usuario.id);
     let estado = await contaServico.estado(req.usuario.id);
     if (!estado) return res.status(404).json({ erro: 'Usuário não encontrado.' });
     if (await contaServico.verificarAutomatico(req.usuario.id, estado)) estado = await contaServico.estado(req.usuario.id);

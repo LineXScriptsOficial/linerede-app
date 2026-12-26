@@ -147,7 +147,7 @@ router.post('/cadastro', async (req, res) => {
       { expiresIn: validadeToken(true) }
     );
     res.cookie('token', token, cookieOptions(true));
-    res.json({ sucesso: true, redirect: '/dashboard.html' });
+    res.json({ sucesso: true, redirect: '/dashboard' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ erro: 'Erro no servidor ao criar conta.' });
@@ -194,7 +194,7 @@ router.post('/login', async (req, res) => {
       { expiresIn: validadeToken(lembrar) }
     );
     res.cookie('token', token, cookieOptions(lembrar));
-    res.json({ sucesso: true, redirect: '/dashboard.html' });
+    res.json({ sucesso: true, redirect: '/dashboard' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ erro: 'Erro no servidor.' });
@@ -217,7 +217,7 @@ router.get('/convites', autenticar, async (req, res) => {
     );
     res.json({
       codigo,
-      link: `${cfg.baseUrl(req)}/cadastro.html?convite=${codigo}`,
+      link: `${cfg.baseUrl(req)}/cadastro?convite=${codigo}`,
       percentual: indicacao.percentual(),
       total_convidados: Number(tot.total || 0),
       convidados_ativos: Number(tot.ativos || 0),
@@ -240,9 +240,6 @@ router.put('/perfil', autenticar, async (req, res) => {
   const nome = String(req.body.nome || '').trim();
   const telefoneDigitos = limparTelefone(req.body.telefone);
   const fonteTrafego = req.body.fonte_trafego ? normalizarUrlTrafego(req.body.fonte_trafego) : null;
-  const tipoPixBruto = String(req.body.tipo_pix || '').trim();
-  const tipoPix = ['cpf', 'cnpj', 'email', 'telefone', 'aleatoria'].includes(tipoPixBruto) ? tipoPixBruto : null;
-  const chavePix = String(req.body.chave_pix || '').trim().slice(0, 140) || null;
 
   if (!nome || nome.length < 2 || nome.length > 100 || (fonteTrafego && fonteTrafego.length > 500)) {
     return res.status(400).json({ erro: 'Informe um nome válido.' });
@@ -266,11 +263,9 @@ router.put('/perfil', autenticar, async (req, res) => {
       `UPDATE usuarios
        SET nome = ?,
            telefone = COALESCE(?, telefone),
-           fonte_trafego = COALESCE(?, fonte_trafego),
-           tipo_pix = COALESCE(?, tipo_pix),
-           chave_pix = COALESCE(?, chave_pix)
+           fonte_trafego = COALESCE(?, fonte_trafego)
        WHERE id = ?`,
-      [nome, telefoneDigitos || null, fonteTrafego, tipoPix, chavePix, req.usuario.id]
+      [nome, telefoneDigitos || null, fonteTrafego, req.usuario.id]
     );
     res.json({ sucesso: true, nome });
   } catch (err) {
@@ -330,7 +325,7 @@ router.post('/esqueci-senha', async (req, res) => {
       [hashToken(token), RESET_VALIDADE_MIN, usuario.id]
     );
 
-    const link = `${cfg.baseUrl(req)}/redefinir-senha.html?token=${token}`;
+    const link = `${cfg.baseUrl(req)}/redefinir-senha?token=${token}`;
     const nome = escaparHtml(String(usuario.nome || '').split(' ')[0]);
     await mailer.enviar({
       para: email,
@@ -392,7 +387,7 @@ router.post('/redefinir-senha', async (req, res) => {
     );
     if (resultado.affectedRows === 0) return res.status(400).json({ erro: LINK_INVALIDO });
     res.clearCookie('token');
-    res.json({ sucesso: true, redirect: '/login.html' });
+    res.json({ sucesso: true, redirect: '/login' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ erro: 'Erro no servidor ao redefinir a senha.' });
@@ -402,7 +397,7 @@ router.post('/redefinir-senha', async (req, res) => {
 // Logout
 router.get('/logout', (req, res) => {
   res.clearCookie('token');
-  res.redirect('/login.html');
+  res.redirect('/login');
 });
 
 module.exports = router;

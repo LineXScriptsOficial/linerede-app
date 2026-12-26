@@ -35,7 +35,7 @@ assert.strictEqual(conta.nivel(500, N).proximo.faltam, 500);
 assert.strictEqual(conta.nivel(10, N, 'Ouro').nome, 'Ouro');
 assert.strictEqual(conta.nivel(10, N, 'Ouro').manual, true);
 // Bônus do nível
-assert.strictEqual(conta.nivel(1500, [{ nome: 'A', cliques: 0, bonus: 0 }, { nome: 'B', cliques: 1000, bonus: 5 }]).bonus, 0, 'nome curto é ignorado e volta ao padrão');
+assert.strictEqual(conta.nivel(1500, [{ nome: 'A', cliques: 0, bonus: 0 }, { nome: 'B', cliques: 1000, bonus: 5 }]).bonus, 3, 'nome curto é ignorado e volta ao padrão');
 assert.strictEqual(conta.nivel(1500, [{ nome: 'Base', cliques: 0, bonus: 0 }, { nome: 'Topo', cliques: 1000, bonus: 5 }]).bonus, 5);
 
 // Verificação: só fica apto quem cumpre todos os critérios

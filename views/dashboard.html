@@ -21,7 +21,7 @@
   <div class="dash-shell" id="dashShell">
     <!-- Menu lateral -->
     <aside class="sidebar" id="sidebar">
-      <a href="/dashboard.html" class="sidebar-banner" aria-label="Line Rede">
+      <a href="/dashboard" class="sidebar-banner" aria-label="Line Rede">
                 <img class="sidebar-banner-full" src="/img/logo-line.png" alt="Line Rede" onload="this.parentNode.classList.add('com-imagem')" onerror="this.remove()">
         <img class="sidebar-banner-logo" src="/img/logo.png" alt="">
         <span>Line Rede</span>
@@ -266,11 +266,11 @@
                     <select class="select" id="etapas" onchange="atualizarPreviewEtapas()">
                       <option value="1">1 etapa (1.0x)</option>
                       <option value="2">2 etapas (1.25x)</option>
-                      <option value="3" selected>3 etapas - Recomendado (1.5x)</option>
+                      <option value="3" selected>3 etapas (1.5x) ideal</option>
                       <option value="4">4 etapas (1.75x)</option>
                       <option value="5">5 etapas (2.0x)</option>
                       <option value="6">6 etapas (2.25x)</option>
-                      <option value="7">7 etapas - Máximo (2.5x)</option>
+                      <option value="7">7 etapas (2.5x) máx.</option>
                     </select>
                   </div>
                 </div>
@@ -324,7 +324,7 @@
                 <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
               </div>
               <div class="kpi-value" id="saqueSaldo">R$ 0,00</div>
-              <div class="kpi-sub" id="saqueMinInfo">Mínimo para saque: R$ 20,00</div>
+              <div class="kpi-sub" id="saqueMinInfo">Mínimo para saque: R$ 6,00</div>
             </div>
 
             <div class="kpi-card">
@@ -369,7 +369,7 @@
                   </div>
                   <div class="form-group">
                     <label for="saqueValor">Valor do saque (R$)</label>
-                    <input class="input" type="number" step="0.01" min="1" id="saqueValor" placeholder="20.00" inputmode="decimal" required>
+                    <input class="input" type="number" step="0.01" min="1" id="saqueValor" placeholder="6.00" inputmode="decimal" required>
                   </div>
                 </div>
 
@@ -379,11 +379,17 @@
                 </div>
 
                 <div class="form-group">
-                  <label for="saqueTitular">Nome completo do titular</label>
+                  <label for="saqueTitular">Nome do titular da conta no banco</label>
                   <input class="input" type="text" id="saqueTitular" maxlength="120" placeholder="Nome conforme a conta bancária" required>
                 </div>
 
+                <div class="form-group">
+                  <label for="saqueSenha">Senha da conta (só ao cadastrar ou mudar os dados PIX)</label>
+                  <input class="input" type="password" id="saqueSenha" maxlength="128" autocomplete="current-password">
+                </div>
+
                 <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-secondary" onclick="salvarDadosPix()">Salvar dados PIX</button>
                   <button type="submit" class="btn btn-primary" id="btnSacar">Solicitar saque</button>
                   <button type="button" class="btn btn-secondary" onclick="usarSaldoTotal()">Usar saldo total</button>
                 </div>
@@ -454,7 +460,7 @@
 
             <form id="perfilForm">
               <div class="form-group">
-                <label for="perfilNome">Nome completo</label>
+                <label for="perfilNome">Nome de usuário</label>
                 <input class="input" type="text" id="perfilNome" maxlength="100" required>
               </div>
               <div class="form-group">
@@ -496,6 +502,7 @@
 
           <div class="panel-card" style="margin-top:14px;">
             <div class="panel-header"><div><h2>Conta verificada</h2><p>Cumpra todos os critérios para receber o selo de verificado.</p></div><span id="contaVerifChip"></span></div>
+            <p class="form-hint" id="contaVerifPremios"></p>
             <div class="verif-lista" id="contaCriterios"></div>
             <div class="verif-acao">
               <button type="button" class="btn btn-primary" id="btnVerificar" onclick="pedirVerificacao()" disabled>Solicitar verificação</button>
@@ -591,7 +598,7 @@
             <div class="panel-header">
               <div>
                 <h2>Fale com o suporte</h2>
-                <p>Dúvidas sobre saques, links ou sua conta. Atendimento de segunda a sábado, das 09h às 20h.</p>
+                <p>Dúvidas sobre saques, links ou sua conta. Atendimento de segunda a sábado, das 8h às 21h.</p>
               </div>
             </div>
             <div class="contact-actions">
@@ -848,6 +855,8 @@
       const chipSelo = '<span class="chip-selo selo-' + c.selo.chave + '">' + escapeHtml(c.selo.nome) + '</span>';
       const chipNivel = '<span class="chip-nivel">Nível ' + c.nivel.numero + ' · ' + escapeHtml(c.nivel.nome) + '</span>';
 
+      const b = c.beneficios_verificado;
+      el('contaVerifPremios').textContent = 'Recompensas do verificado: selo ao lado do nome, +' + String(b.bonus).replace('.', ',') + '% em cada clique (soma com o bônus do nível) e saque mínimo de até R$ ' + Number(b.saque_minimo).toFixed(2).replace('.', ',') + '.';
       el('topVerificado').innerHTML = v.verificado ? ICONE_VERIFICADO : '';
       el('perfilVerificado').innerHTML = v.verificado ? ICONE_VERIFICADO : '';
       el('perfilChips').innerHTML = chipSelo + chipNivel + (v.verificado ? '<span class="chip-nivel">Verificada</span>' : '');
@@ -876,7 +885,7 @@
       el('contaNiveis').innerHTML = c.niveis.map((n, i) =>
         '<div class="nivel-item' + (n.atual ? ' atual' : '') + (n.alcancado ? ' feito' : '') + '"><span class="nivel-num">' + (i + 1) + '</span><div><strong>' + escapeHtml(n.nome) + '</strong><small>' +
         (n.cliques > 0 ? 'A partir de ' + fmtNumero(n.cliques) + ' cliques válidos' : 'Nível inicial') +
-        (Number(n.bonus) > 0 ? ' · +' + String(n.bonus).replace('.', ',') + '% nos ganhos' : '') + '</small></div>' +
+        (Number(n.bonus) > 0 ? ' · +' + String(n.bonus).replace('.', ',') + '% nos ganhos' : '') + (Number(n.premio) > 0 ? ' · prêmio de R$ ' + Number(n.premio).toFixed(2).replace('.', ',') : '') + '</small></div>' +
         (n.atual ? '<span class="badge badge-on">Seu nível</span>' : '') + '</div>'
       ).join('');
 
@@ -955,7 +964,7 @@
     async function checarAuth() {
       const resp = await fetch('/auth/me', { headers: { Accept: 'application/json' } });
       if (resp.status === 401) {
-        window.location.href = '/login.html';
+        window.location.href = '/login';
         return false;
       }
       const dados = await resp.json();
@@ -991,7 +1000,7 @@
 
     async function carregarEstatisticas() {
       const resp = await fetch('/links/estatisticas');
-      if (resp.status === 401) return (window.location.href = '/login.html');
+      if (resp.status === 401) return (window.location.href = '/login');
       const d = await resp.json();
       if (d.erro) return;
 
@@ -1020,7 +1029,7 @@
 
     async function carregarGrafico() {
       const resp = await fetch('/links/serie?dias=' + grafico.dias, { headers: { Accept: 'application/json' } });
-      if (resp.status === 401) return (window.location.href = '/login.html');
+      if (resp.status === 401) return (window.location.href = '/login');
       const d = await resp.json();
       if (d.erro) return;
       grafico.dados = d;
@@ -1182,7 +1191,7 @@
     async function carregarLinks(termo = '') {
       const qs = termo ? `?q=${encodeURIComponent(termo)}` : '';
       const resp = await fetch('/links/meus-links' + qs);
-      if (resp.status === 401) return (window.location.href = '/login.html');
+      if (resp.status === 401) return (window.location.href = '/login');
       const dados = await resp.json();
       todosLinks = dados.links || [];
       if (!termo) atualizarResumoLinks();
@@ -1376,7 +1385,7 @@
     // ---------- Saques ----------
     async function carregarSaques() {
       const resp = await fetch('/financeiro/saques');
-      if (resp.status === 401) return (window.location.href = '/login.html');
+      if (resp.status === 401) return (window.location.href = '/login');
       const d = await resp.json();
 
       atualizarSaldo(d.saldo_disponivel);
@@ -1389,7 +1398,7 @@
         const j = el('saqueJanela');
         j.textContent = d.janela_saque.mensagem;
         j.className = 'alert ' + (d.janela_saque.aberta ? 'alert-success' : 'alert-error');
-        document.querySelectorAll('#saqueForm input, #saqueForm select, #saqueForm button').forEach((campo) => { campo.disabled = !d.janela_saque.aberta; });
+        document.querySelectorAll('#saqueValor, #btnSacar').forEach((campo) => { campo.disabled = !d.janela_saque.aberta; });
       }
 
       if (d.pix_salvo) {
@@ -1427,6 +1436,19 @@
       el('saqueValor').value = saldoAtualGlobal.toFixed(2);
     }
 
+    async function salvarDadosPix() {
+      const msg = el('saqueMsg');
+      const resp = await fetch('/financeiro/dados-pix', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tipo_pix: el('saqueTipoPix').value, chave_pix: el('saqueChavePix').value, titular: el('saqueTitular').value, senha: el('saqueSenha').value })
+      });
+      const dados = await resp.json();
+      msg.textContent = dados.erro || 'Dados PIX salvos. No próximo saque é só informar o valor.';
+      msg.className = 'alert ' + (dados.erro ? 'alert-error' : 'alert-success');
+      if (!dados.erro) el('saqueSenha').value = '';
+    }
+
     el('saqueForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const msg = el('saqueMsg');
@@ -1439,6 +1461,7 @@
           tipo_pix: el('saqueTipoPix').value,
           chave_pix: el('saqueChavePix').value,
           titular: el('saqueTitular').value,
+          senha: el('saqueSenha').value,
           valor: el('saqueValor').value
         })
       });
@@ -1451,6 +1474,7 @@
         msg.textContent = 'Solicitação de saque registrada com sucesso! Acompanhe o status abaixo.';
         msg.className = 'alert alert-success';
         el('saqueValor').value = '';
+        el('saqueSenha').value = '';
         carregarSaques();
         carregarEstatisticas();
         mostrarToast('Saque solicitado!');
@@ -1573,5 +1597,6 @@
   carregar(); setInterval(carregar, 60000);
 })();
 </script>
+  <script src="/js/tabelas.js"></script>
 </body>
 </html>

@@ -53,6 +53,7 @@ async function estado(usuarioId) {
     ...n,
     selo,
     nivel,
+    beneficios_verificado: { bonus: cfgSite.numero('verif_bonus', 5), saque_minimo: Math.min(cfgSite.numero('saque_minimo', 6), cfgSite.numero('verif_saque_minimo', 10)) },
     niveis: niveis.map((x, i) => ({ ...x, atual: i === nivel.indice, alcancado: i <= nivel.indice })),
     verificacao: {
       verificado,
@@ -102,14 +103,42 @@ async function solicitarVerificacao(usuarioId) {
   return { ok: true, verificado: false };
 }
 
-// Bônus (%) do nível do dono do link sobre o ganho do clique. 0 quando nenhum nível tem bônus.
+// Bônus (%) sobre o ganho de cada clique: nível da conta + extra de conta verificada
 async function bonusNivel(usuarioId) {
   const niveis = cfgSite.niveis();
-  if (!niveis.some((n) => n.bonus > 0)) return 0;
-  const [u] = await db.query('SELECT nivel_manual FROM usuarios WHERE id = ?', [usuarioId]);
+  const extra = cfgSite.numero('verif_bonus', 5);
+  if (!extra && !niveis.some((n) => n.bonus > 0)) return 0;
+  const [u] = await db.query('SELECT nivel_manual, verificado FROM usuarios WHERE id = ?', [usuarioId]);
   if (!u.length) return 0;
   const n = await numerosDaConta(usuarioId);
-  return conta.nivel(n.cliques_validos, niveis, u[0].nivel_manual).bonus || 0;
+  return (conta.nivel(n.cliques_validos, niveis, u[0].nivel_manual).bonus || 0) + (Number(u[0].verificado) === 1 ? extra : 0);
 }
 
-module.exports = { estado, numerosDaConta, avisar, marcarVerificado, verificarAutomatico, solicitarVerificacao, bonusNivel, DIAS_PARA_PEDIR_DE_NOVO };
+// Credita no saldo o prêmio dos níveis já alcançados por cliques (nível definido à mão não paga)
+async function pagarPremios(usuarioId) {
+  const niveis = cfgSite.niveis();
+  const { cliques_validos } = await numerosDaConta(usuarioId);
+  for (let i = 1; i < niveis.length; i++) {
+    const n = niveis[i];
+    if (!(n.premio > 0) || cliques_validos < n.cliques) continue;
+    const conn = await db.getConnection();
+    let pago = false;
+    try {
+      await conn.beginTransaction();
+      const [u] = await conn.query('SELECT saldo, status FROM usuarios WHERE id = ? FOR UPDATE', [usuarioId]);
+      if (u.length && u[0].status !== 'bloqueado') {
+        const [ins] = await conn.query('INSERT IGNORE INTO premios_nivel (usuario_id, nivel, valor) VALUES (?, ?, ?)', [usuarioId, i + 1, n.premio]);
+        if (ins.affectedRows) {
+          await conn.query('UPDATE usuarios SET saldo = saldo + ? WHERE id = ?', [n.premio, usuarioId]);
+          await conn.query("INSERT INTO saldo_historico (usuario_id, tipo, valor, saldo_anterior, saldo_novo, motivo) VALUES (?, 'premio', ?, ?, ?, ?)",
+            [usuarioId, n.premio, u[0].saldo, Number(u[0].saldo) + n.premio, `Prêmio do nível ${n.nome}`]);
+          pago = true;
+        }
+      }
+      await conn.commit();
+    } catch (e) { await conn.rollback(); throw e; } finally { conn.release(); }
+    if (pago) await avisar(usuarioId, `Prêmio do nível ${n.nome}`, `Você ganhou R$ ${n.premio.toFixed(2).replace('.', ',')} no saldo.`, 'aviso');
+  }
+}
+
+module.exports = { estado, numerosDaConta, avisar, marcarVerificado, verificarAutomatico, solicitarVerificacao, bonusNivel, pagarPremios, DIAS_PARA_PEDIR_DE_NOVO };

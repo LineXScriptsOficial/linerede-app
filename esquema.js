@@ -14,6 +14,7 @@ async function garantirEsquema() {
   for (const [c, d] of [
     ['status', "VARCHAR(20) NOT NULL DEFAULT 'ativo'"],
     ['is_admin', 'TINYINT(1) NOT NULL DEFAULT 0'],
+    ['pix_titular', 'VARCHAR(120) NULL'],
     ['saque_liberado', 'TINYINT(1) NOT NULL DEFAULT 0'],
     ['motivo_bloqueio', 'VARCHAR(500) NULL'],
     ['bloqueado_em', 'DATETIME NULL'],
@@ -51,6 +52,11 @@ async function garantirEsquema() {
   await db.query(`CREATE TABLE IF NOT EXISTS admin_log (
     id INT AUTO_INCREMENT PRIMARY KEY, admin VARCHAR(150) NOT NULL, acao VARCHAR(60) NOT NULL,
     alvo VARCHAR(120) NULL, detalhe VARCHAR(500) NULL, criado_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`);
+
+  // Prêmio de cada nível: pago uma única vez por conta
+  await db.query(`CREATE TABLE IF NOT EXISTS premios_nivel (
+    usuario_id INT NOT NULL, nivel INT NOT NULL, valor DECIMAL(10,2) NOT NULL,
+    pago_em TIMESTAMP DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY (usuario_id, nivel))`);
 
   await cfgSite.garantir();
   feito = true;

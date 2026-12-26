@@ -53,7 +53,7 @@
 .verif svg { width: 9px; height: 9px; }
 
 .niveis-linhas { display: grid; gap: 8px; }
-.nivel-linha { display: grid; grid-template-columns: 26px 1.3fr 1fr 1fr 36px; gap: 8px; align-items: center; }
+.nivel-linha { display: grid; grid-template-columns: 26px 1.3fr 1fr .8fr .8fr 36px; gap: 8px; align-items: center; }
 .nivel-linha .n { color: var(--text-muted); font-size: .8rem; font-weight: 700; text-align: center; }
 .nivel-cab { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
 .nivel-linha .rem { width: 34px; height: 34px; border-radius: 9px; border: 1px solid #262626; background: transparent; color: #a3a3a3; cursor: pointer; font-size: 1rem; }
@@ -77,6 +77,11 @@
 .menu-admin { display: none; width: 38px; height: 38px; border-radius: 12px; border: 0; background: transparent; color: #ffffff; cursor: pointer; align-items: center; justify-content: center; }
 @media (max-width: 820px) {
   .menu-admin { display: inline-flex; }
-  .nivel-linha { grid-template-columns: 20px 1.2fr 1fr .8fr 34px; gap: 6px; }
+  .nivel-linha { grid-template-columns: 12px 1.5fr 1.1fr .6fr .6fr 30px; gap: 6px; }
   .estado-site span { display: none; }
+}
+.nivel-linha .input { min-width: 0; width: 100%; padding-left: 8px; padding-right: 8px; }
+/* Celular: cartões das tabelas com o nome da coluna à esquerda, sem sobrepor */
+@media (max-width: 640px) {
+  .data-table tbody td[data-label] { padding: 6px 10px 6px 40% !important; text-align: right !important; white-space: normal !important; max-width: none !important; }
 }

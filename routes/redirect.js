@@ -42,6 +42,9 @@ function obterEcpmBase() {
   return cfgSite.numero('ecpm', parseFloat(process.env.ECPM_REAL || process.env.ECPM_BASE || '4.00'));
 }
 
+// Avisos curtos legíveis no celular
+const paginaSimples = (texto) => `<!DOCTYPE html><html lang="pt-br"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Line Rede</title><link rel="stylesheet" href="/css/style.css"></head><body><p style="max-width:420px;margin:30vh auto;padding:0 20px;text-align:center;">${texto}</p></body></html>`;
+
 router.get('/r/:slug', async (req, res) => {
   const { slug } = req.params;
 
@@ -140,11 +143,11 @@ router.get('/r/:slug', async (req, res) => {
       res.set('Cache-Control', 'no-store');
       return res.redirect(urlArt);
     }
-    return res.status(503).send('Não há artigos suficientes para iniciar esta sequência. Tente novamente mais tarde.');
+    return res.status(503).send(paginaSimples('Não há artigos suficientes para iniciar esta sequência. Tente novamente mais tarde.'));
 
   } catch (err) {
     console.error(err);
-    res.status(500).send('Erro no servidor.');
+    res.status(500).send(paginaSimples('Erro no servidor.'));
   }
 });
 
@@ -267,6 +270,9 @@ router.post('/api/step/verify', async (req, res) => {
       if (c.affectedRows > 0 && ganho > 0) {
         await indicacao.creditarGanho(s.usuario_id, ganho);
       }
+      // Revalida na saída: um destino que entrou na lista de bloqueio depois não é aberto
+      const seguro = await seg.validarDestino(s.url_destino);
+      if (!seguro.ok) return res.status(403).json({ sucesso: false, erro: 'Destino bloqueado por segurança.' });
       return res.json({ sucesso: true, destino: s.url_destino });
     }
 

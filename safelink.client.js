@@ -22,7 +22,7 @@
       'body{padding-top:44px!important}' +
       '#lr-step-bar{position:fixed;top:0;left:0;right:0;z-index:2147483000;height:44px;box-sizing:border-box;background:#000;color:#fff;font:700 13px/1 system-ui,-apple-system,Segoe UI,sans-serif;letter-spacing:.06em;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #262626}' +
       '#lr-step-bar .lr-prog{position:absolute;left:0;bottom:-1px;height:2px;background:#fff;transition:width .6s ease}' +
-      '#lr-safelink-wrap{margin:180px auto;max-width:440px;width:100%;clear:both;font-family:system-ui,-apple-system,Segoe UI,sans-serif}' +
+      '#lr-safelink-wrap{margin:180px auto;padding:0 16px;box-sizing:border-box;max-width:440px;width:100%;clear:both;font-family:system-ui,-apple-system,Segoe UI,sans-serif}' +
       '#lr-safelink-card{background:#0a0a0a;border:1px solid #2a2a2a;border-radius:16px;padding:28px 24px;text-align:center;color:#fafafa;box-shadow:0 12px 40px rgba(0,0,0,.45)}' +
       '#lr-count{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;border:3px solid #333;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:800;background:#000;color:#fff}' +
       '#lr-wait{color:#a3a3a3;font-size:.92rem;margin:0 0 14px}' +
