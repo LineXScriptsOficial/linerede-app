@@ -18,7 +18,7 @@ function header(ativo) {
 }
 
 function footer() {
-  const links = ['<a href="/">Início</a>', '<a href="/privacidade">Privacidade</a>', '<a href="/termos">Termos de Uso</a>', '<a href="/contato">Contato</a>'];
+  const links = ['<a href="/">Início</a>', '<a href="/sobre">Sobre</a>', '<a href="/privacidade">Privacidade</a>', '<a href="/termos">Termos de Uso</a>', '<a href="/contato">Contato</a>'];
   return `<footer class="footer">
     <div class="container footer-bottom" style="border-top:none;padding-top:0;">
       <span>© ${new Date().getFullYear()} Line Rede - Todos os direitos reservados.</span>

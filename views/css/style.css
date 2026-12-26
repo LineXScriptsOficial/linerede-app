@@ -803,3 +803,19 @@ table.data-table tbody tr:hover { background: rgba(var(--ink), 0.015); }
   .hero-chart .hc-stats div { padding: 8px 12px; }
   .hero-chart .hc-pix { display: none; }
 }
+
+/* Celular: "Entrar" continua visível ao lado de "Criar conta" */
+@media (max-width: 720px) {
+  .navbar .nav-actions .btn-ghost { display: inline-flex; white-space: nowrap; padding-left: 10px; padding-right: 10px; }
+  .navbar .nav-actions .btn-primary { white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  .navbar .brand, .navbar .brand-icon, .navbar .brand-logo { width: 68px; max-width: 68px; }
+  .navbar .nav-actions { gap: 4px; }
+  .navbar .nav-actions .btn { padding-left: 8px; padding-right: 8px; font-size: .8rem; }
+}
+@media (max-width: 360px) {
+  .navbar .container { padding-left: 10px; padding-right: 10px; }
+  .navbar-inner { gap: 4px; }
+  .navbar .menu-toggle { padding-left: 4px; padding-right: 4px; min-width: 0; width: 30px; }
+}
