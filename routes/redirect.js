@@ -6,6 +6,8 @@ const seg = require('../security');
 const cfg = require('../config');
 const jwt = require('jsonwebtoken');
 const blogArtigos = require('../blogArtigos');
+const cfgSite = require('../configuracoes');
+const contaServico = require('../contaServico');
 
 function origemBlogExterno(req) {
   const origin = String(req.headers.origin || '');
@@ -35,12 +37,36 @@ router.use((req, res, next) => {
 });
 
 
+// CPM definido no painel admin; sem ele, vale o do .env
 function obterEcpmBase() {
-  return parseFloat(process.env.ECPM_REAL || process.env.ECPM_BASE || '4.00');
+  return cfgSite.numero('ecpm', parseFloat(process.env.ECPM_REAL || process.env.ECPM_BASE || '4.00'));
 }
 
 router.get('/r/:slug', async (req, res) => {
   const { slug } = req.params;
+
+  // Trava do painel admin: todos os links curtos pausados
+  if (!cfgSite.ligado('links_ativos')) {
+    res.set('Cache-Control', 'no-store');
+    res.set('Retry-After', '600');
+    return res.status(503).send(`<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Links em manutenção - Line Rede</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;">
+    <h1 style="font-size:1.8rem;font-weight:800;margin-bottom:12px;">Links em manutenção</h1>
+    <p class="text-muted" style="max-width:420px;margin-bottom:24px;">Os links estão temporariamente indisponíveis. Tente novamente em alguns minutos.</p>
+    <button class="btn btn-primary" onclick="location.reload()">Tentar de novo</button>
+  </div>
+</body>
+</html>`);
+  }
 
   try {
     const [links] = await db.query('SELECT * FROM links WHERE slug = ? LIMIT 1', [slug]);
@@ -232,7 +258,10 @@ router.post('/api/step/verify', async (req, res) => {
       let ganho = 0;
       if (Number(s.valido) === 1 && Number(s.ganho_gerado) === 0) {
         const fator = 1 + (total - 1) * 0.25;
-        ganho = Number(((obterEcpmBase() * fator) / 1000).toFixed(4));
+        // Bônus do nível da conta (definido no painel admin; 0% quando nenhum nível tem bônus)
+        let bonus = 0;
+        try { bonus = await contaServico.bonusNivel(s.usuario_id); } catch (e) { console.error('Bônus de nível:', e.message); }
+        ganho = Number((((obterEcpmBase() * fator) / 1000) * (1 + bonus / 100)).toFixed(4));
       }
       const [c] = await db.query('UPDATE cliques_log SET concluido = 1, ganho_gerado = ? WHERE id = ? AND concluido = 0', [ganho, s.id]);
       if (c.affectedRows > 0 && ganho > 0) {

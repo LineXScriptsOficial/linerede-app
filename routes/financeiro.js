@@ -3,6 +3,7 @@ const router = express.Router();
 const db = require('../db');
 const autenticar = require('../middleware/auth');
 const seguranca = require('../security');
+const cfgSite = require('../configuracoes');
 
 // Confere se a chave PIX tem o formato do tipo escolhido (evita pedido com chave digitada errado)
 function chavePixValida(tipo, chave) {
@@ -15,25 +16,32 @@ function chavePixValida(tipo, chave) {
   return false;
 }
 
+// Saque mínimo definido no painel admin; sem ele, vale o do .env
 function obterSaqueMinimo() {
-  return parseFloat(process.env.SAQUE_MINIMO || '20.00');
+  return cfgSite.numero('saque_minimo', parseFloat(process.env.SAQUE_MINIMO || '20.00'));
 }
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 
-// Saques liberados do dia 1 ao dia 6 de cada mês (horário de Brasília),
-// ou a qualquer hora quando o administrador liberar o saque do usuário (usuarios.saque_liberado = 1)
+// Saques liberados nos dias definidos no painel admin (padrão: do dia 1 ao dia 6 de cada mês, horário de Brasília),
+// ou a qualquer hora quando o administrador liberar o saque do usuário (usuarios.saque_liberado = 1).
+// Com os saques pausados no painel admin, ninguém consegue pedir.
 function janelaSaque(liberadoManual) {
+  if (!cfgSite.ligado('saques_abertos')) {
+    return { aberta: false, manual: false, pausado: true, mensagem: 'Os saques estão temporariamente pausados pela administração.' };
+  }
+  const inicio = Math.round(cfgSite.numero('saque_dia_inicio', 1));
+  const fim = Math.round(cfgSite.numero('saque_dia_fim', 6));
   const agora = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/Sao_Paulo' }));
   const dia = agora.getDate();
-  const noPeriodo = dia >= 1 && dia <= 6;
+  const noPeriodo = dia >= inicio && dia <= fim;
   if (liberadoManual) {
     return { aberta: true, manual: true, mensagem: 'Seu saque está liberado pela administração.' };
   }
   return {
     aberta: noPeriodo,
     manual: false,
-    mensagem: noPeriodo ? 'Saques liberados até o dia 6 deste mês.' : 'Seus dias de saques são: 1 á 6'
+    mensagem: noPeriodo ? `Saques liberados até o dia ${fim} deste mês.` : `Seus dias de saques são: ${inicio} á ${fim}`
   };
 }
 

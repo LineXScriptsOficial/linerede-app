@@ -4,6 +4,7 @@ const { nanoid } = require('nanoid');
 const db = require('../db');
 const autenticar = require('../middleware/auth');
 const seguranca = require('../security');
+const cfgSite = require('../configuracoes');
 
 function obterDominioBase(req) {
   if (process.env.DOMINIO && process.env.DOMINIO.trim() !== '') {
@@ -25,12 +26,17 @@ function normalizarAlias(alias) {
 // Nomes que confundiriam o visitante com páginas oficiais do site
 const ALIAS_RESERVADOS = ['admin', 'login', 'cadastro', 'dashboard', 'painel', 'suporte', 'contato', 'saque', 'saques', 'pix', 'api', 'auth', 'links', 'linerede', 'line-rede', 'oficial', 'seguranca', 'senha', 'conta'];
 
+// CPM definido no painel admin; sem ele, vale o do .env
 function obterEcpmBase() {
-  return parseFloat(process.env.ECPM_REAL || process.env.ECPM_BASE || '6.00');
+  return cfgSite.numero('ecpm', parseFloat(process.env.ECPM_REAL || process.env.ECPM_BASE || '6.00'));
 }
 
 // Criar link encurtado
 router.post('/criar', autenticar, async (req, res) => {
+  // Trava do painel admin: criação de links pausada
+  if (!cfgSite.ligado('criacao_links_aberta')) {
+    return res.status(403).json({ erro: 'A criação de novos links está temporariamente pausada pela administração.' });
+  }
   let { url_destino, etapas, titulo, alias } = req.body;
   url_destino = String(url_destino || '').trim();
   titulo = String(titulo || '').trim().slice(0, 120);

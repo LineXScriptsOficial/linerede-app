@@ -9,6 +9,7 @@ const cfg = require('../config');
 const mailer = require('../mailer');
 const seguranca = require('../security');
 const indicacao = require('../indicacao');
+const cfgSite = require('../configuracoes');
 
 const RESET_VALIDADE_MIN = 60;
 // Hash sem senha correspondente, usado só para igualar o tempo de resposta do login
@@ -54,7 +55,7 @@ function normalizarUrlTrafego(url) {
 router.get('/me', autenticar, async (req, res) => {
   try {
     const [rows] = await db.query(
-      'SELECT id, nome, email, telefone, fonte_trafego, tipo_pix, chave_pix, saldo, avatar, criado_em FROM usuarios WHERE id = ?',
+      'SELECT id, nome, email, telefone, fonte_trafego, tipo_pix, chave_pix, saldo, avatar, criado_em, verificado FROM usuarios WHERE id = ?',
       [req.usuario.id]
     );
     if (rows.length === 0) {
@@ -69,6 +70,10 @@ router.get('/me', autenticar, async (req, res) => {
 
 // Cadastro com telefone e fonte de tráfego obrigatórios
 router.post('/cadastro', async (req, res) => {
+  // Trava do painel admin: novos cadastros pausados
+  if (!cfgSite.ligado('cadastros_abertos')) {
+    return res.status(403).json({ erro: 'Os novos cadastros estão temporariamente pausados. Tente novamente mais tarde.' });
+  }
   if (!seguranca.limitar('cadastro-ip:' + (req.ip || ''), 5, 60 * 60 * 1000)) {
     return res.status(429).json({ erro: 'Muitos cadastros a partir desta conexão. Tente de novo mais tarde.' });
   }

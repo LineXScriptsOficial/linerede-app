@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node server.js",
     "setup": "node setup.js",
-    "test": "node test/indicacao.test.js"
+    "test": "node test/indicacao.test.js && node test/conta.test.js && node test/configuracoes.test.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

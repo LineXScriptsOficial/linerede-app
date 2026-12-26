@@ -14,3 +14,12 @@ Docker: `docker compose up -d` (usa `ENV_FILE=/data/.env`).
 
 ## Anúncios
 Este projeto não carrega anúncios. Eles ficam no blog das etapas (código da rede parceira).
+
+## Painel admin, selos, níveis e verificação
+- O painel admin (aqui em `/admin` e no projeto separado `line-rede-admin`) grava as configurações no banco, na tabela
+  `configuracoes`. O site lê essas configurações a cada poucos segundos: modo manutenção, travas, CPM, saque mínimo,
+  comissão de convite e dias de saque.
+- **Selos** por tempo de conta: Iniciante, Intermediário e Veterano. A data de criação aparece no perfil do usuário.
+- **Níveis** por cliques válidos, com bônus opcional sobre o ganho de cada clique.
+- **Verificado**: o usuário vê os critérios em "Nível e Verificação" e pede a verificação; o admin aprova ou recusa.
+- Testes das regras: `npm test`.

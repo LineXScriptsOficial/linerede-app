@@ -1,10 +1,12 @@
 // Convide e Ganhe: comissão paga pela Line Rede a quem convidou, sem descontar nada do convidado.
 const crypto = require('crypto');
 const db = require('./db');
+const cfgSite = require('./configuracoes');
 
-// Percentual sobre os ganhos do convidado (INDICACAO_PERCENTUAL no .env, de 0 a 50)
+// Percentual sobre os ganhos do convidado, de 0 a 50: vale o do painel admin; sem ele, INDICACAO_PERCENTUAL do .env
 function percentual() {
-  const n = parseFloat(String(process.env.INDICACAO_PERCENTUAL || '10').replace(',', '.'));
+  const doPainel = cfgSite.texto('indicacao_percentual');
+  const n = parseFloat(String(doPainel !== '' ? doPainel : (process.env.INDICACAO_PERCENTUAL || '10')).replace(',', '.'));
   if (!Number.isFinite(n) || n < 0) return 10;
   return Math.min(50, n);
 }

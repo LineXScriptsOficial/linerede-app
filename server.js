@@ -14,6 +14,8 @@ const financeiroRoutes = require('./routes/financeiro');
 const redirectRoutes = require('./routes/redirect');
 const adminRoutes = require('./routes/admin');
 const avisosRoutes = require('./routes/avisos');
+const contaRoutes = require('./routes/conta');
+const cfgSite = require('./configuracoes');
 
 const app = express();
 const VIEWS = path.join(__dirname, 'views');
@@ -54,8 +56,68 @@ app.use(express.json({ limit: '400kb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// ---------- Configurações do painel admin e modo manutenção ----------
+// As configurações ficam no banco; o cache é renovado no máximo a cada 8 segundos.
+app.use(async (req, res, next) => {
+  try { await cfgSite.atualizar(); } catch (_) { /* segue com o último valor conhecido */ }
+  next();
+});
+
+function escaparHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+}
+
+function paginaManutencao() {
+  const previsao = cfgSite.texto('manutencao_previsao');
+  return `<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Em manutenção - Line Rede</title>
+  <link rel="icon" href="/favicon.png" type="image/png">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;">
+    <img src="/img/logo.png" alt="Line Rede" style="width:72px;height:72px;object-fit:contain;margin-bottom:22px;">
+    <h1 style="font-size:1.9rem;font-weight:800;margin-bottom:12px;">Estamos em manutenção</h1>
+    <p class="text-muted" style="max-width:460px;margin-bottom:14px;">${escaparHtml(cfgSite.texto('manutencao_mensagem'))}</p>
+    ${previsao ? `<p style="font-size:.92rem;margin-bottom:22px;">Previsão de retorno: <strong>${escaparHtml(previsao)}</strong></p>` : ''}
+    <button class="btn btn-primary" onclick="location.reload()">Tentar de novo</button>
+  </div>
+</body>
+</html>`;
+}
+
+// Durante a manutenção continuam no ar: arquivos de aparência, login (para o admin entrar), painel admin,
+// os links curtos e as etapas (esses têm uma trava própria no painel admin)
+const LIVRES_NA_MANUTENCAO = ['/css/', '/img/', '/js/', '/favicon.png', '/robots.txt', '/login', '/login.html', '/auth/login', '/auth/logout', '/admin', '/api/admin', '/r/', '/api/step', '/safelink.js'];
+async function ehAdminLogado(req) {
+  try {
+    const dados = require('jsonwebtoken').verify(req.cookies.token || '', process.env.JWT_SECRET, { algorithms: ['HS256'] });
+    const [r] = await db.query('SELECT email, is_admin, status FROM usuarios WHERE id = ?', [dados.id]);
+    if (!r.length || r[0].status === 'bloqueado') return false;
+    const adm = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    return Number(r[0].is_admin) === 1 || (!!adm && String(r[0].email).toLowerCase() === adm);
+  } catch (_) { return false; }
+}
+app.use(async (req, res, next) => {
+  if (!cfgSite.ligado('manutencao')) return next();
+  const p = req.path.toLowerCase();
+  if (LIVRES_NA_MANUTENCAO.some((x) => p === x || p.startsWith(x.endsWith('/') ? x : x + '/'))) return next();
+  if (await ehAdminLogado(req)) return next();
+  res.set('Cache-Control', 'no-store');
+  res.set('Retry-After', '600');
+  res.set('X-Manutencao', '1');
+  const querHtml = req.method === 'GET' && String(req.headers.accept || '').includes('text/html');
+  if (querHtml) return res.status(503).type('html').send(paginaManutencao());
+  res.status(503).json({ erro: 'Site em manutenção. ' + cfgSite.texto('manutencao_mensagem'), manutencao: true });
+});
+
 // Páginas operacionais nunca entram em buscadores
-const PRIVADAS = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha', '/dashboard', '/painel-saques', '/r/', '/auth', '/links', '/financeiro', '/admin', '/api/admin'];
+const PRIVADAS = ['/login', '/cadastro', '/esqueci-senha', '/redefinir-senha', '/dashboard', '/painel-saques', '/r/', '/auth', '/links', '/financeiro', '/conta', '/avisos', '/admin', '/api/admin'];
 app.use((req, res, next) => {
   const p = req.path.toLowerCase();
   if (PRIVADAS.some((x) => p === x || p.startsWith(x.endsWith('/') ? x : x + '/') || p.startsWith(x + '.'))) {
@@ -147,6 +209,7 @@ Disallow: /admin
 Disallow: /auth/
 Disallow: /links/
 Disallow: /financeiro/
+Disallow: /conta/
 Disallow: /r/
 
 Sitemap: ${base}/sitemap.xml
@@ -172,6 +235,7 @@ app.use('/auth', semCache, seguranca.protegerOrigem, authRoutes);
 app.use('/links', semCache, seguranca.protegerOrigem, linksRoutes);
 app.use('/avisos', semCache, seguranca.protegerOrigem, avisosRoutes);
 app.use('/financeiro', semCache, seguranca.protegerOrigem, financeiroRoutes);
+app.use('/conta', semCache, seguranca.protegerOrigem, contaRoutes);
 app.use('/', redirectRoutes);
 
 app.use((req, res) => {

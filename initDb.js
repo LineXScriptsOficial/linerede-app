@@ -178,6 +178,15 @@ async function inicializarBanco() {
       )
     `);
   }
+
+  // Estrutura compartilhada com o painel admin (verificado, níveis, selos, comunicados, configurações)
+  await require('./esquema').garantirEsquema();
+  // Publica os valores do .env nas configurações (só quando ainda estão vazias), para o painel admin poder ver e alterar
+  await require('./configuracoes').semear({
+    ecpm: process.env.ECPM_REAL || process.env.ECPM_BASE,
+    saque_minimo: process.env.SAQUE_MINIMO,
+    indicacao_percentual: process.env.INDICACAO_PERCENTUAL
+  });
 }
 
 module.exports = inicializarBanco;

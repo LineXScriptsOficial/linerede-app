@@ -9,43 +9,57 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/dashboard.css">
-  <style>
-    .table-wrap{overflow-x:auto}
-    .data-table{width:100%;border-collapse:collapse;font-size:.86rem}
-    .data-table th,.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
-    .data-table th{color:var(--text-muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em}
-    .acoes{display:flex;gap:6px;flex-wrap:wrap}
-    .filtros{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
-  </style>
-  <link rel="stylesheet" href="/css/transicao.css">
-  <script src="/js/transicao.js"></script>
+  <link rel="stylesheet" href="/css/admin.css">
 </head>
-<body>
+<body class="painel">
+<div class="sidebar-overlay" id="overlay" onclick="menu(false)"></div>
 <div class="dash-shell">
-  <aside class="sidebar">
-    <div class="sidebar-brand"><a href="/" class="brand"><span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span> Line Rede</a></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand"><a href="/admin" class="brand"><span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span> Line Rede</a></div>
     <div class="sidebar-label">Admin Master</div>
     <ul class="sidebar-nav">
-      <li><button class="sidebar-link active" data-tab="geral" onclick="aba('geral',this)"><span class="sidebar-link-main">Visão Geral</span></button></li>
-      <li><button class="sidebar-link" data-tab="usuarios" onclick="aba('usuarios',this)"><span class="sidebar-link-main">Usuários Cadastrados</span></button></li>
-      <li><button class="sidebar-link" data-tab="saques" onclick="aba('saques',this)"><span class="sidebar-link-main">Saques PIX</span></button></li>
+      <li><button class="sidebar-link active" data-tab="geral" onclick="aba('geral')"><span class="sidebar-link-main">Visão Geral</span></button></li>
+      <li><button class="sidebar-link" data-tab="usuarios" onclick="aba('usuarios')"><span class="sidebar-link-main">Usuários</span></button></li>
+      <li><button class="sidebar-link" data-tab="links" onclick="aba('links')"><span class="sidebar-link-main">Links</span></button></li>
+      <li><button class="sidebar-link" data-tab="saques" onclick="aba('saques')"><span class="sidebar-link-main">Saques PIX</span><span class="cont" id="contSaques" hidden>0</span></button></li>
+      <li><button class="sidebar-link" data-tab="verificacoes" onclick="aba('verificacoes')"><span class="sidebar-link-main">Verificações</span><span class="cont" id="contVerif" hidden>0</span></button></li>
+      <li><button class="sidebar-link" data-tab="niveis" onclick="aba('niveis')"><span class="sidebar-link-main">Níveis e Selos</span></button></li>
+    </ul>
+    <div class="sidebar-label">Comunicação</div>
+    <ul class="sidebar-nav">
+      <li><button class="sidebar-link" data-tab="universal" onclick="aba('universal')"><span class="sidebar-link-main">Comunicado Universal</span></button></li>
+      <li><button class="sidebar-link" data-tab="especifico" onclick="aba('especifico')"><span class="sidebar-link-main">Aviso Específico</span></button></li>
+      <li><button class="sidebar-link" data-tab="denuncias" onclick="aba('denuncias')"><span class="sidebar-link-main">Denúncias</span><span class="cont" id="contDen" hidden>0</span></button></li>
+      <li><button class="sidebar-link" data-tab="mensagens" onclick="aba('mensagens')"><span class="sidebar-link-main">Mensagens de Contato</span></button></li>
+    </ul>
+    <div class="sidebar-label">Sistema</div>
+    <ul class="sidebar-nav">
+      <li><button class="sidebar-link" data-tab="config" onclick="aba('config')"><span class="sidebar-link-main">Manutenção e Configurações</span></button></li>
+      <li><button class="sidebar-link" data-tab="registro" onclick="aba('registro')"><span class="sidebar-link-main">Registro de Ações</span></button></li>
     </ul>
     <div class="sidebar-footer">
-      <a href="/dashboard" class="sidebar-link"><span class="sidebar-link-main">Meu painel</span></a>
-      <a href="/auth/logout" class="sidebar-link" style="color:#fca5a5;"><span class="sidebar-link-main">Sair</span></a>
+      <a href="#" id="abrirSite" target="_blank" rel="noopener" class="sidebar-link"><span class="sidebar-link-main">Abrir o encurtador</span></a>
+      <a href="/auth/logout" class="sidebar-link sair"><span class="sidebar-link-main">Sair</span></a>
     </div>
   </aside>
 
   <div class="dash-main">
-    <header class="dash-topbar"><div class="dash-topbar-left"><h1 style="font-size:1.1rem;font-weight:700;">Painel Administrativo</h1></div></header>
+    <header class="dash-topbar">
+      <div class="dash-topbar-left">
+        <button class="menu-admin" onclick="menu(true)" aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>
+        <h1 id="tituloAba">Visão Geral</h1>
+      </div>
+      <div class="dash-topbar-actions"><span class="estado-site" id="estadoSite"><span>Carregando...</span></span></div>
+    </header>
     <main class="dash-content">
+      <div class="faixa-alerta" id="faixaTravas" hidden></div>
 
       <section class="tab-panel active" id="tab-geral">
         <div class="kpi-grid" id="kpis"></div>
-        <div class="panel-card" style="margin-top:20px;">
+        <div class="panel-card" style="margin-top:14px;">
           <div class="panel-header"><h2>Links com mais cliques</h2></div>
           <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>Slug</th><th>Título</th><th>Dono</th><th>Cliques</th><th>Inválidos</th><th>Status</th></tr></thead>
+            <thead><tr><th>Link</th><th>Título</th><th>Dono</th><th>Cliques</th><th>Inválidos</th><th>Status</th></tr></thead>
             <tbody id="topLinks"></tbody>
           </table></div>
         </div>
@@ -53,10 +67,31 @@
 
       <section class="tab-panel" id="tab-usuarios">
         <div class="panel-card">
-          <div class="filtros"><input class="input search-input" id="busca" placeholder="Buscar por nome ou e-mail..." oninput="buscar()" style="max-width:360px;"></div>
+          <div class="filtros">
+            <input class="input" id="busca" placeholder="Buscar por nome, e-mail ou ID..." oninput="adiar(carregarUsuarios)">
+            <select class="input" id="filtroUsuarios" onchange="carregarUsuarios()">
+              <option value="">Todos</option><option value="verificados">Verificados</option><option value="nao_verificados">Não verificados</option>
+              <option value="novos">Novos (7 dias)</option><option value="banidos">Banidos</option><option value="admins">Administradores</option>
+            </select>
+          </div>
           <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>ID</th><th>Nome</th><th>E-mail</th><th>WhatsApp</th><th>Chave PIX</th><th>Saldo</th><th>Sacado</th><th>Links</th><th>Status</th><th>Cadastro</th><th>Ações</th></tr></thead>
+            <thead><tr><th>ID</th><th>Usuário</th><th>Selo</th><th>Nível</th><th>Saldo</th><th>Links</th><th>Cliques válidos</th><th>Status</th><th>Conta criada em</th><th></th></tr></thead>
             <tbody id="tbUsuarios"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-links">
+        <div class="panel-card">
+          <div class="filtros">
+            <input class="input" id="buscaLinks" placeholder="Buscar por link, título, destino ou dono..." oninput="adiar(carregarLinks)">
+            <select class="input" id="filtroLinks" onchange="carregarLinks()">
+              <option value="">Todos</option><option value="ativos">Ativos</option><option value="pausados">Pausados</option><option value="bloqueados">Bloqueados</option><option value="denunciados">Denunciados</option>
+            </select>
+          </div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Link</th><th>Destino</th><th>Dono</th><th>Etapas</th><th>Cliques</th><th>Válidos</th><th>Inválidos</th><th>Status</th><th>Criado em</th><th>Ações</th></tr></thead>
+            <tbody id="tbLinks"></tbody>
           </table></div>
         </div>
       </section>
@@ -64,8 +99,156 @@
       <section class="tab-panel" id="tab-saques">
         <div class="panel-card">
           <div class="table-wrap"><table class="data-table">
-            <thead><tr><th>ID</th><th>Usuário</th><th>Valor</th><th>Tipo</th><th>Chave PIX</th><th>Titular</th><th>Status</th><th>Data</th><th>Ações</th></tr></thead>
+            <thead><tr><th>ID</th><th>Usuário</th><th>Valor</th><th>Tipo</th><th>Chave PIX</th><th>Titular</th><th>Status</th><th>Pedido em</th><th>Ações</th></tr></thead>
             <tbody id="tbSaques"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-verificacoes">
+        <div class="panel-card">
+          <div class="panel-header"><h2>Pedidos de verificação</h2>
+            <select class="input" id="filtroVerif" onchange="carregarVerificacoes()" style="max-width:190px;">
+              <option value="pendente">Pendentes</option><option value="aprovado">Aprovados</option><option value="recusado">Recusados</option><option value="revogado">Selos retirados</option>
+            </select>
+          </div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Usuário</th><th>Conta criada em</th><th>Selo / Nível</th><th>Critérios</th><th>Pedido em</th><th>Ações</th></tr></thead>
+            <tbody id="tbVerif"></tbody>
+          </table></div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-header"><div><h2>Critérios para ser verificado</h2><p>O usuário vê esta lista no painel dele e só consegue pedir quando cumpre tudo. Use 0 para desligar um critério.</p></div></div>
+          <div class="campos">
+            <div class="campo"><label>Dias mínimos de conta</label><input class="input" id="c_verif_min_dias" inputmode="numeric"></div>
+            <div class="campo"><label>Cliques válidos mínimos</label><input class="input" id="c_verif_min_cliques" inputmode="numeric"></div>
+            <div class="campo"><label>Links criados mínimos</label><input class="input" id="c_verif_min_links" inputmode="numeric"></div>
+            <div class="campo"><label>Saques pagos mínimos</label><input class="input" id="c_verif_min_saques" inputmode="numeric"></div>
+          </div>
+          <div style="margin-top:8px;">
+            <div class="interruptor"><div><strong>Exigir chave PIX cadastrada</strong></div><label class="chave"><input type="checkbox" id="c_verif_exige_pix"><span></span></label></div>
+            <div class="interruptor"><div><strong>Exigir foto de perfil</strong></div><label class="chave"><input type="checkbox" id="c_verif_exige_foto"><span></span></label></div>
+            <div class="interruptor"><div><strong>Verificação automática</strong><small>Ligada: quem cumpre todos os critérios recebe o selo na hora, sem passar pela sua análise.</small></div><label class="chave"><input type="checkbox" id="c_verif_automatica"><span></span></label></div>
+          </div>
+          <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['verif_min_dias','verif_min_cliques','verif_min_links','verif_min_saques','verif_exige_pix','verif_exige_foto','verif_automatica'])">Salvar critérios</button></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-niveis">
+        <div class="cards-2">
+          <div class="panel-card">
+            <div class="panel-header"><div><h2>Níveis da conta</h2><p>O nível sobe com os cliques válidos. O bônus é um acréscimo sobre o ganho de cada clique; deixe 0 para não pagar bônus.</p></div></div>
+            <div class="niveis-linhas">
+              <div class="nivel-linha nivel-cab"><span></span><span>Nome</span><span>Cliques válidos</span><span>Bônus %</span><span></span></div>
+              <div id="niveisLinhas" class="niveis-linhas"></div>
+            </div>
+            <div class="salvar-linha"><button class="btn btn-secondary" onclick="adicionarNivel()">Adicionar nível</button><button class="btn btn-primary" onclick="salvarNiveis()">Salvar níveis</button></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><div><h2>Selos por tempo de conta</h2><p>Toda conta nova começa como Iniciante. O selo muda sozinho conforme a idade da conta.</p></div></div>
+            <div class="campos">
+              <div class="campo"><label>Intermediário a partir de (dias)</label><input class="input" id="c_selo_intermediario_dias" inputmode="numeric"></div>
+              <div class="campo"><label>Veterano a partir de (dias)</label><input class="input" id="c_selo_veterano_dias" inputmode="numeric"></div>
+            </div>
+            <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['selo_intermediario_dias','selo_veterano_dias'])">Salvar selos</button></div>
+            <p class="form-hint" style="margin-top:14px;">Para dar um selo ou um nível a uma conta específica, abra a conta em Usuários → Gerenciar.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-universal">
+        <div class="panel-card">
+          <div class="panel-header"><h2>Comunicado para todos os usuários</h2></div>
+          <div class="form-box">
+            <div><label>Título</label><input class="input" id="uTitulo" maxlength="120" placeholder="Ex: Manutenção programada"></div>
+            <div><label>Mensagem</label><textarea class="input" id="uMsg" rows="4" maxlength="1000"></textarea></div>
+            <div><button class="btn btn-primary" onclick="enviarUniversal()">Enviar para todos</button></div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-header"><h2>Comunicados enviados</h2></div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Data</th><th>Título / Mensagem</th><th>Lidos</th><th></th></tr></thead>
+            <tbody id="tbUniversal"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-especifico">
+        <div class="panel-card">
+          <div class="panel-header"><h2>Aviso para um usuário específico</h2></div>
+          <div class="form-box">
+            <div><label>Usuário (ID ou e-mail)</label><input class="input" id="eUsuario" list="listaUsuarios" placeholder="Ex: 12 ou nome@email.com"><datalist id="listaUsuarios"></datalist></div>
+            <div><label>Título</label><input class="input" id="eTitulo" maxlength="120" placeholder="Ex: Atenção ao tráfego"></div>
+            <div><label>Mensagem</label><textarea class="input" id="eMsg" rows="4" maxlength="1000"></textarea></div>
+            <div><button class="btn btn-primary" onclick="enviarEspecifico()">Enviar aviso</button></div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-header"><h2>Avisos enviados</h2></div>
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Data</th><th>Usuário</th><th>Título / Mensagem</th><th>Lido</th><th></th></tr></thead>
+            <tbody id="tbEspecifico"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-denuncias">
+        <div class="panel-card">
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Data</th><th>Link</th><th>Destino</th><th>Dono</th><th>Motivo</th><th>Ações</th></tr></thead>
+            <tbody id="tbDenuncias"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-mensagens">
+        <div class="panel-card">
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Data</th><th>De</th><th>Assunto</th><th>Mensagem</th><th></th></tr></thead>
+            <tbody id="tbMensagens"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-config">
+        <div class="cards-2">
+          <div class="panel-card">
+            <div class="panel-header"><div><h2>Modo manutenção</h2><p>Com a manutenção ligada, o site e o painel dos usuários mostram o aviso abaixo. Você continua entrando normalmente.</p></div></div>
+            <div class="interruptor"><div><strong>Site em manutenção</strong><small>Os links curtos continuam funcionando, a não ser que você pause em "Travas".</small></div><label class="chave"><input type="checkbox" id="c_manutencao"><span></span></label></div>
+            <div class="form-box" style="margin-top:12px;">
+              <div><label>Mensagem mostrada aos usuários</label><textarea class="input" id="c_manutencao_mensagem" rows="3" maxlength="500"></textarea></div>
+              <div><label>Previsão de retorno (opcional)</label><input class="input" id="c_manutencao_previsao" maxlength="80" placeholder="Ex: hoje às 18h"></div>
+            </div>
+            <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['manutencao','manutencao_mensagem','manutencao_previsao'])">Salvar manutenção</button></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><div><h2>Travas</h2><p>Desligue só uma parte do site, sem entrar em manutenção.</p></div></div>
+            <div class="interruptor"><div><strong>Novos cadastros</strong><small>Desligado: ninguém consegue criar conta.</small></div><label class="chave"><input type="checkbox" id="c_cadastros_abertos"><span></span></label></div>
+            <div class="interruptor"><div><strong>Criação de links</strong><small>Desligado: o botão Novo Link dos usuários é recusado.</small></div><label class="chave"><input type="checkbox" id="c_criacao_links_aberta"><span></span></label></div>
+            <div class="interruptor"><div><strong>Pedidos de saque</strong><small>Desligado: ninguém consegue pedir saque.</small></div><label class="chave"><input type="checkbox" id="c_saques_abertos"><span></span></label></div>
+            <div class="interruptor"><div><strong>Links curtos no ar</strong><small>Desligado: todos os links mostram "em manutenção" e não geram ganhos.</small></div><label class="chave"><input type="checkbox" id="c_links_ativos"><span></span></label></div>
+            <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['cadastros_abertos','criacao_links_aberta','saques_abertos','links_ativos'])">Salvar travas</button></div>
+          </div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-header"><div><h2>Financeiro</h2><p>Valem para todos os usuários assim que você salva.</p></div></div>
+          <div class="campos">
+            <div class="campo"><label>CPM base (R$ por 1.000 cliques)</label><input class="input" id="c_ecpm" inputmode="decimal" placeholder="Padrão do servidor"></div>
+            <div class="campo"><label>Saque mínimo (R$)</label><input class="input" id="c_saque_minimo" inputmode="decimal" placeholder="Padrão do servidor"></div>
+            <div class="campo"><label>Comissão de convite (%)</label><input class="input" id="c_indicacao_percentual" inputmode="decimal" placeholder="Padrão do servidor"></div>
+            <div class="campo"><label>Saques: primeiro dia do mês</label><input class="input" id="c_saque_dia_inicio" inputmode="numeric"></div>
+            <div class="campo"><label>Saques: último dia do mês</label><input class="input" id="c_saque_dia_fim" inputmode="numeric"></div>
+          </div>
+          <div class="salvar-linha"><button class="btn btn-primary" onclick="salvarConfig(['ecpm','saque_minimo','indicacao_percentual','saque_dia_inicio','saque_dia_fim'])">Salvar financeiro</button></div>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-registro">
+        <div class="panel-card">
+          <div class="table-wrap"><table class="data-table">
+            <thead><tr><th>Data</th><th>Admin</th><th>Ação</th><th>Alvo</th><th>Detalhe</th></tr></thead>
+            <tbody id="tbRegistro"></tbody>
           </table></div>
         </div>
       </section>
@@ -74,104 +257,176 @@
 </div>
 <div class="toast" id="toast"></div>
 <div class="modal-backdrop" id="modal" onclick="if(event.target===this)fechar()">
-  <div class="modal-box" style="max-height:90vh;overflow-y:auto;">
-    <div class="modal-header"><h3 id="mTitulo"></h3><button class="btn btn-sm btn-ghost" onclick="fechar()">✕</button></div>
+  <div class="modal-box" id="mCaixa" style="max-height:90vh;overflow-y:auto;">
+    <div class="modal-header"><h3 id="mTitulo"></h3><button class="btn btn-sm btn-ghost" onclick="fechar()" aria-label="Fechar">✕</button></div>
     <div id="mCorpo"></div>
     <p id="mErro" style="color:#ef4444;font-size:.86rem;margin-top:10px;"></p>
-    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn btn-ghost" onclick="fechar()">Fechar</button><button class="btn btn-primary" id="mOk" onclick="enviarModal()">Confirmar</button></div>
+    <div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end;"><button class="btn btn-ghost" id="mVoltar" onclick="fechar()">Fechar</button><button class="btn btn-primary" id="mOk" onclick="enviarModal()">Confirmar</button></div>
   </div>
 </div>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const brl = (n) => 'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const num = (n) => Number(n || 0).toLocaleString('pt-BR');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const data = (d) => d ? new Date(d).toLocaleString('pt-BR') : '-';
-let usuarios = [], saques = [], timer;
+const data = (d) => d ? new Date(d).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+const dia = (d) => d ? new Date(d).toLocaleDateString('pt-BR') : '-';
+const VERIF = '<span class="verif" title="Conta verificada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>';
+const TITULOS = { geral: 'Visão Geral', usuarios: 'Usuários', links: 'Links', saques: 'Saques PIX', verificacoes: 'Verificações', niveis: 'Níveis e Selos', universal: 'Comunicado Universal', especifico: 'Aviso Específico', denuncias: 'Denúncias', mensagens: 'Mensagens de Contato', config: 'Manutenção e Configurações', registro: 'Registro de Ações' };
+const BOOLEANOS = ['manutencao', 'cadastros_abertos', 'criacao_links_aberta', 'saques_abertos', 'links_ativos', 'verif_automatica', 'verif_exige_pix', 'verif_exige_foto'];
+let usuarios = [], nomesNiveis = [], saques = [], linksLista = [], timer, modalCtx = {}, config = null;
 
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3000); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 3200); }
+function menu(abrir) { $('sidebar').classList.toggle('open', abrir); $('overlay').classList.toggle('open', abrir); }
+function adiar(fn) { clearTimeout(timer); timer = setTimeout(fn, 300); }
 
 async function api(url, opts) {
   const r = await fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json', Accept: 'application/json' } }, opts));
-  if (r.status === 403 || r.status === 401) { location.href = '/login'; throw new Error('negado'); }
+  if (r.status === 401 || r.status === 403) { location.href = '/login'; throw new Error('Acesso negado'); }
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.erro || 'Erro na requisição');
   return j;
 }
+const post = (url, corpo) => api(url, { method: 'POST', body: JSON.stringify(corpo || {}) });
+const tentar = (fn) => fn().catch((e) => toast(e.message));
 
-function aba(nome, btn) {
-  if (window.LR) return LR.durante(() => abaReal(nome, btn), 'Carregando ' + ({ geral: 'visão geral', usuarios: 'usuários', saques: 'saques PIX' }[nome] || 'painel'));
-  abaReal(nome, btn);
-}
-function abaReal(nome, btn) {
+function aba(nome) {
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.remove('active'));
-  document.querySelectorAll('.sidebar-link[data-tab]').forEach((b) => b.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link[data-tab]').forEach((b) => b.classList.toggle('active', b.dataset.tab === nome));
   $('tab-' + nome).classList.add('active');
-  if (btn) btn.classList.add('active');
-  if (nome === 'geral') resumo(); if (nome === 'usuarios') carregarUsuarios(); if (nome === 'saques') carregarSaques();
+  $('tituloAba').textContent = TITULOS[nome] || 'Painel';
+  menu(false); window.scrollTo(0, 0);
+  const carregar = { geral: resumo, usuarios: carregarUsuarios, links: carregarLinks, saques: carregarSaques, verificacoes: () => Promise.all([carregarVerificacoes(), carregarConfig()]), niveis: carregarConfig, universal: listarUniversal, especifico: () => Promise.all([listarEspecifico(), usuarios.length ? null : carregarUsuarios()]), denuncias: carregarDenuncias, mensagens: carregarMensagens, config: carregarConfig, registro: carregarRegistro }[nome];
+  if (carregar) tentar(carregar);
 }
 
+// ---------- visão geral ----------
+function contador(id, n) { const e = $(id); e.hidden = !n; e.textContent = n > 99 ? '99+' : n; }
 async function resumo() {
   const d = await api('/api/admin/resumo');
   const cards = [
-    ['Usuários', d.total_usuarios, ''], ['Links ativos', d.links_ativos, ''],
-    ['Cliques válidos', d.cliques_validos, d.cliques_invalidos + ' inválidos/suspeitos'],
-    ['Saldos pendentes', brl(d.saldos_pendentes), 'soma dos saldos dos usuários'],
-    ['Saques aguardando', d.saques_aguardando_qtd, brl(d.saques_aguardando_valor)]
+    ['Usuários', num(d.total_usuarios), `${num(d.usuarios_novos_7d)} novos em 7 dias · ${num(d.usuarios_verificados)} verificados · ${num(d.usuarios_banidos)} banidos`],
+    ['Links ativos', num(d.links_ativos), `${num(d.links_total)} criados no total`],
+    ['Cliques hoje', num(d.cliques_hoje), `${num(d.cliques_validos_hoje)} válidos concluídos`],
+    ['Cliques válidos', num(d.cliques_validos), `${num(d.cliques_invalidos)} inválidos ou suspeitos`],
+    ['Ganhos gerados', brl(d.ganhos_gerados), 'soma do que os cliques renderam aos usuários'],
+    ['Saldos dos usuários', brl(d.saldos_pendentes), 'ainda não sacado'],
+    ['Saques aguardando', num(d.saques_aguardando_qtd), brl(d.saques_aguardando_valor) + ' para pagar'],
+    ['Saques pagos', brl(d.saques_pagos_valor), 'total já pago']
   ];
   $('kpis').innerHTML = cards.map((c) => `<div class="kpi-card"><div class="kpi-top"><span class="kpi-label">${c[0]}</span></div><div class="kpi-value">${esc(c[1])}</div><div class="kpi-sub">${esc(c[2])}</div></div>`).join('');
-  $('topLinks').innerHTML = d.top_links.map((l) => `<tr><td>/r/${esc(l.slug)}</td><td>${esc(l.titulo || '-')}</td><td>${esc(l.usuario || '-')}<br><small class="text-muted">${esc(l.email || '')}</small></td><td>${l.cliques}</td><td>${l.invalidos}</td><td>${l.ativo ? '<span class="badge badge-green">ativo</span>' : '<span class="badge badge-red">pausado</span>'}</td></tr>`).join('') || '<tr><td colspan="6">Sem links.</td></tr>';
+  $('topLinks').innerHTML = d.top_links.map((l) => `<tr><td>/r/${esc(l.slug)}</td><td>${esc(l.titulo || '-')}</td><td>${esc(l.usuario || '-')}<br><small>${esc(l.email || '')}</small></td><td>${num(l.cliques)}</td><td>${num(l.invalidos)}</td><td>${statusLink(l)}</td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Nenhum link ainda.</td></tr>';
+  contador('contSaques', d.saques_aguardando_qtd); contador('contVerif', d.verificacoes_pendentes); contador('contDen', d.denuncias);
+  $('abrirSite').href = d.encurtador;
+  const e = $('estadoSite');
+  e.classList.toggle('manut', d.manutencao);
+  e.innerHTML = '<span>' + (d.manutencao ? 'Em manutenção' : 'Site no ar') + '</span>';
+  const t = d.travas, nomes = [];
+  if (d.manutencao) nomes.push('site em manutenção');
+  if (t.cadastros) nomes.push('cadastros pausados');
+  if (t.links) nomes.push('criação de links pausada');
+  if (t.saques) nomes.push('saques pausados');
+  if (t.redirecionamento) nomes.push('links curtos fora do ar');
+  $('faixaTravas').hidden = !nomes.length;
+  $('faixaTravas').textContent = nomes.length ? 'Atenção: ' + nomes.join(' · ') + '. Altere em Manutenção e Configurações.' : '';
 }
+const statusLink = (l) => Number(l.bloqueado) ? '<span class="badge badge-red">bloqueado</span>' : Number(l.ativo) ? '<span class="badge badge-green">ativo</span>' : '<span class="badge badge-muted">pausado</span>';
 
-function buscar() { clearTimeout(timer); timer = setTimeout(carregarUsuarios, 300); }
-
-async function carregarUsuarios() {
-  const d = await api('/api/admin/usuarios?q=' + encodeURIComponent($('busca').value.trim()));
-  usuarios = d.usuarios;
-  $('tbUsuarios').innerHTML = usuarios.map((u) => {
-    const bloq = u.status === 'bloqueado';
-    const adm = Number(u.is_admin) === 1;
-    return `<tr><td>${u.id}</td><td>${esc(u.nome)}${adm ? ' <span class="badge badge-cyan">admin</span>' : ''}</td><td>${esc(u.email)}</td><td>${esc(u.telefone || '-')}</td><td>${esc(u.chave_pix || '-')}</td><td>${brl(u.saldo)}${Number(u.saque_liberado) === 1 ? '<br><span class="badge badge-cyan">saque liberado</span>' : ''}</td><td>${brl(u.total_sacado)}</td><td>${u.links_criados}</td>
-      <td>${bloq ? `<span class="badge badge-red" title="${esc(u.motivo_bloqueio || '')}">bloqueado</span><br><small class="text-muted">${esc((u.motivo_bloqueio || '').slice(0, 40))}</small>` : '<span class="badge badge-green">ativo</span>'}</td><td>${data(u.criado_em)}</td>
-      <td><div class="acoes">${adm ? '' : `<button class="btn btn-sm ${bloq ? 'btn-secondary' : 'btn-danger'}" onclick="abrirStatus(${u.id},'${bloq ? 'ativo' : 'bloqueado'}')">${bloq ? 'Desbanir' : 'Banir'}</button>`}<button class="btn btn-sm ${Number(u.saque_liberado) === 1 ? 'btn-primary' : 'btn-secondary'}" onclick="liberarSaque(${u.id}, ${Number(u.saque_liberado) === 1 ? 'false' : 'true'})">${Number(u.saque_liberado) === 1 ? 'Desativar liberação' : 'Liberar saque'}</button><button class="btn btn-sm btn-secondary" onclick="abrirSaldo(${u.id})">Ajustar Saldo</button><button class="btn btn-sm btn-ghost" onclick="linkSenha(${u.id})">Link de senha</button><button class="btn btn-sm btn-ghost" onclick="abrirAviso(${u.id})">Aviso</button><button class="btn btn-sm btn-ghost" onclick="detalhes(${u.id})">Detalhes</button></div></td></tr>`;
-  }).join('') || '<tr><td colspan="11">Nenhum usuário encontrado.</td></tr>';
-}
-
-let modalCtx = {};
-function modal(titulo, corpo, okTxt, onOk) {
+// ---------- modal ----------
+function modal(titulo, corpo, okTxt, onOk, largo) {
   $('mTitulo').textContent = titulo; $('mCorpo').innerHTML = corpo;
   $('mOk').style.display = onOk ? '' : 'none'; $('mOk').textContent = okTxt || 'Confirmar'; modalCtx.onOk = onOk;
+  $('mCaixa').classList.toggle('largo', !!largo);
   $('mErro').textContent = ''; $('modal').classList.add('open');
 }
 function fechar() { $('modal').classList.remove('open'); }
 async function enviarModal() {
-  $('mOk').disabled = true;
+  $('mOk').disabled = true; $('mErro').textContent = '';
   try { await modalCtx.onOk(); } catch (e) { $('mErro').textContent = e.message; }
   $('mOk').disabled = false;
 }
-const nomeDe = (id) => { const u = usuarios.find((x) => x.id === id); return u ? `${u.nome} (${u.email})` : '#' + id; };
+const usuarioDe = (id) => usuarios.find((x) => x.id === id);
+const nomeDe = (id) => { const u = usuarioDe(id); return u ? `${u.nome} (${u.email})` : '#' + id; };
+const chipSelo = (s) => `<span class="chip selo-${esc(s.chave)}">${esc(s.nome)}${s.manual ? '<span class="mao">manual</span>' : ''}</span>`;
+const chipNivel = (n) => `<span class="chip">${n.numero} · ${esc(n.nome)}${n.manual ? '<span class="mao">manual</span>' : ''}</span>`;
+
+// ---------- usuários ----------
+async function carregarUsuarios() {
+  const d = await api('/api/admin/usuarios?q=' + encodeURIComponent($('busca').value.trim()) + '&filtro=' + encodeURIComponent($('filtroUsuarios').value));
+  usuarios = d.usuarios; nomesNiveis = d.niveis;
+  $('listaUsuarios').innerHTML = usuarios.map((u) => `<option value="${esc(u.email)}">${esc(u.nome)} (#${u.id})</option>`).join('');
+  $('tbUsuarios').innerHTML = usuarios.map((u) => {
+    const bloq = u.status === 'bloqueado', adm = Number(u.is_admin) === 1;
+    return `<tr><td>${u.id}</td>
+      <td><strong>${esc(u.nome)}</strong>${Number(u.verificado) ? VERIF : ''}${adm ? ' <span class="badge badge-cyan">admin</span>' : ''}<br><small>${esc(u.email)}</small></td>
+      <td>${chipSelo(u.selo)}</td><td>${chipNivel(u.nivel)}</td><td>${brl(u.saldo)}</td><td>${num(u.links_criados)}</td><td>${num(u.cliques_validos)}</td>
+      <td>${bloq ? '<span class="badge badge-red">banido</span>' : '<span class="badge badge-green">ativo</span>'}</td>
+      <td>${dia(u.criado_em)}<br><small>há ${num(u.selo.dias)} dia(s)</small></td>
+      <td><button class="btn btn-sm btn-secondary" onclick="gerenciar(${u.id})">Gerenciar</button></td></tr>`;
+  }).join('') || '<tr><td colspan="10" class="vazio">Nenhum usuário encontrado.</td></tr>';
+}
+
+async function gerenciar(id) {
+  let d;
+  try { d = await api(`/api/admin/usuarios/${id}/detalhes`); } catch (e) { return toast(e.message); }
+  const u = d.usuario, c = d.conta, v = c.verificacao, bloq = u.status === 'bloqueado', adm = Number(u.is_admin) === 1;
+  modal(u.nome,
+    `<div class="ficha">
+       <div><small>E-mail</small><strong>${esc(u.email)}</strong></div>
+       <div><small>WhatsApp</small><strong>${esc(u.telefone || '-')}</strong></div>
+       <div><small>Conta criada em</small><strong>${data(u.criado_em)}</strong></div>
+       <div><small>Tempo de conta</small><strong>${num(c.dias_de_conta)} dia(s)</strong></div>
+       <div><small>Selo</small><strong>${chipSelo(c.selo)}</strong></div>
+       <div><small>Nível</small><strong>${chipNivel(c.nivel)}</strong></div>
+       <div><small>Verificação</small><strong>${v.verificado ? 'Verificada' + VERIF : v.pendente ? 'Pedido em análise' : 'Não verificada'}</strong></div>
+       <div><small>Status</small><strong>${bloq ? 'Banida' : 'Ativa'}</strong></div>
+       <div><small>Saldo</small><strong>${brl(u.saldo)}</strong></div>
+       <div><small>Cliques válidos</small><strong>${num(c.cliques_validos)}</strong></div>
+       <div><small>Links / Saques pagos</small><strong>${num(c.links)} / ${num(c.saques_pagos)}</strong></div>
+       <div><small>Chave PIX</small><strong>${esc(u.chave_pix ? (u.tipo_pix || '') + ': ' + u.chave_pix : '-')}</strong></div>
+     </div>
+     ${u.fonte_trafego ? `<p class="linha-hist">Divulga em: ${esc(u.fonte_trafego)}</p>` : ''}
+     ${u.motivo_bloqueio ? `<p class="linha-hist">Motivo do banimento: ${esc(u.motivo_bloqueio)} <small>(${data(u.bloqueado_em)})</small></p>` : ''}
+     <div class="botoes-conta">
+       ${adm ? '' : `<button class="btn btn-sm ${bloq ? 'btn-secondary' : 'btn-danger'}" onclick="abrirStatus(${id},'${bloq ? 'ativo' : 'bloqueado'}')">${bloq ? 'Desbanir' : 'Banir'}</button>`}
+       <button class="btn btn-sm btn-secondary" onclick="abrirSaldo(${id})">Ajustar saldo</button>
+       <button class="btn btn-sm btn-secondary" onclick="abrirVerificado(${id},${v.verificado ? 0 : 1})">${v.verificado ? 'Retirar verificado' : 'Verificar conta'}</button>
+       <button class="btn btn-sm btn-secondary" onclick="abrirNivel(${id},'${esc(c.nivel.manual ? c.nivel.nome : '')}')">Definir nível</button>
+       <button class="btn btn-sm btn-secondary" onclick="abrirSelo(${id},'${c.selo.manual ? esc(c.selo.chave) : ''}')">Definir selo</button>
+       <button class="btn btn-sm btn-secondary" onclick="alternarSaque(${id},${Number(u.saque_liberado) ? 0 : 1})">${Number(u.saque_liberado) ? 'Saque: voltar aos dias' : 'Liberar saque'}</button>
+       <button class="btn btn-sm btn-secondary" onclick="linkSenha(${id})">Link de nova senha</button>
+       <button class="btn btn-sm btn-secondary" onclick="avisarUsuario(${id})">Enviar aviso</button>
+     </div>
+     <h4>Critérios de verificação</h4>
+     <div class="criterios">${v.criterios.map((k) => `<span class="${k.ok ? 'ok' : 'nao'}">${k.ok ? '✓' : '✕'} ${esc(k.texto)}${typeof k.atual === 'number' ? ' (' + num(k.atual) + ')' : ''}</span>`).join('')}</div>
+     <h4>Links com mais cliques</h4>
+     ${d.links.map((l) => `<p class="linha-hist">/r/${esc(l.slug)} · ${num(l.cliques)} cliques · ${Number(l.bloqueado) ? 'bloqueado' : Number(l.ativo) ? 'ativo' : 'pausado'}</p>`).join('') || '<p class="vazio">Nenhum link.</p>'}
+     <h4>Saques</h4>
+     ${d.saques.map((s) => `<p class="linha-hist">${brl(s.valor)} · ${esc(s.status)} · ${data(s.criado_em)}</p>`).join('') || '<p class="vazio">Nenhum saque.</p>'}
+     <h4>Ajustes de saldo</h4>
+     ${d.historico_saldo.map((x) => `<p class="linha-hist">${x.tipo === 'adicionar' ? '+' : '−'} ${brl(x.valor)} (${brl(x.saldo_anterior)} → ${brl(x.saldo_novo)}) ${esc(x.motivo || '')} · ${data(x.criado_em)}</p>`).join('') || '<p class="vazio">Nenhum ajuste.</p>'}
+     <h4>Avisos enviados</h4>
+     ${d.avisos.map((a) => `<p class="linha-hist"><strong>${esc(a.titulo)}</strong> — ${esc(a.mensagem)} · ${data(a.criado_em)}</p>`).join('') || '<p class="vazio">Nenhum aviso.</p>'}`,
+    null, null, true);
+}
+const depois = (id, msg) => { toast(msg); tentar(carregarUsuarios); gerenciar(id); };
 
 function abrirStatus(id, novo) {
   const ban = novo === 'bloqueado';
   modal(ban ? 'Banir usuário' : 'Desbanir usuário',
     `<p style="margin-bottom:10px;">${esc(nomeDe(id))}</p>
-     <div class="form-group"><label>${ban ? 'Motivo do banimento (o usuário verá)' : 'Observação (opcional)'}</label><textarea class="input" id="fMotivo" rows="3" maxlength="500" placeholder="${ban ? 'Ex: cliques fraudulentos / tráfego bot' : 'Ex: recurso aprovado'}"></textarea></div>
-     ${ban ? '<p class="form-hint">Todos os links dele serão pausados e o login ficará bloqueado.</p>' : '<label style="display:flex;gap:8px;margin-top:8px;"><input type="checkbox" id="fLinks"> Reativar todos os links dele</label>'}`,
+     <div class="form-group"><label>${ban ? 'Motivo do banimento (o usuário verá)' : 'Observação (opcional)'}</label><textarea class="input" id="fMotivo" rows="3" maxlength="500" placeholder="${ban ? 'Ex: cliques fraudulentos / tráfego de robôs' : 'Ex: recurso aprovado'}"></textarea></div>
+     ${ban ? '<p class="form-hint">Todos os links dele serão pausados e ele não conseguirá entrar no painel.</p>' : '<label style="display:flex;gap:8px;margin-top:8px;"><input type="checkbox" id="fLinks"> Reativar os links dele</label>'}`,
     ban ? 'Banir' : 'Desbanir',
     async () => {
-      const r = await api(`/api/admin/usuarios/${id}/status`, { method: 'POST', body: JSON.stringify({ status: novo, motivo: $('fMotivo').value, reativar_links: !!($('fLinks') && $('fLinks').checked) }) });
-      fechar(); toast(ban ? `Banido (${r.links_afetados} links pausados)` : `Desbanido (${r.links_afetados} links reativados)`); carregarUsuarios();
+      const r = await post(`/api/admin/usuarios/${id}/status`, { status: novo, motivo: $('fMotivo').value, reativar_links: !!($('fLinks') && $('fLinks').checked) });
+      depois(id, ban ? `Banido (${r.links_afetados} links pausados)` : `Desbanido (${r.links_afetados} links reativados)`);
     });
 }
 
-async function liberarSaque(id, liberar) {
-  const msg = liberar ? 'Liberar o saque deste usuário a qualquer hora?' : 'Desativar a liberação? Ele volta a sacar só nos dias definidos (1 a 6).';
-  if (!confirm(msg)) return;
-  try { await api(`/api/admin/usuarios/${id}/saque-liberado`, { method: 'POST', body: JSON.stringify({ liberado: liberar }) }); toast(liberar ? 'Saque liberado' : 'Voltou aos dias definidos'); carregarUsuarios(); } catch (e) { toast(e.message); }
-}
-
 function abrirSaldo(id) {
-  const u = usuarios.find((x) => x.id === id);
+  const u = usuarioDe(id);
   modal('Ajustar saldo',
     `<p style="margin-bottom:6px;">${esc(nomeDe(id))}</p><p style="margin-bottom:12px;">Saldo atual: <strong>${brl(u && u.saldo)}</strong></p>
      <div class="form-group"><label>Operação</label><select class="input" id="fOp"><option value="adicionar">Adicionar saldo (+)</option><option value="remover">Remover saldo (−)</option></select></div>
@@ -179,75 +434,215 @@ function abrirSaldo(id) {
      <div class="form-group"><label>Motivo (fica no histórico)</label><input class="input" id="fMotivo" maxlength="255" placeholder="Ex: bônus, correção de cliques"></div>`,
     'Aplicar',
     async () => {
-      const r = await api(`/api/admin/usuarios/${id}/saldo`, { method: 'POST', body: JSON.stringify({ operacao: $('fOp').value, valor: $('fValor').value, motivo: $('fMotivo').value }) });
-      fechar(); toast('Saldo: ' + brl(r.saldo_anterior) + ' → ' + brl(r.novo_saldo)); carregarUsuarios();
+      const r = await post(`/api/admin/usuarios/${id}/saldo`, { operacao: $('fOp').value, valor: $('fValor').value, motivo: $('fMotivo').value });
+      depois(id, 'Saldo: ' + brl(r.saldo_anterior) + ' → ' + brl(r.novo_saldo));
     });
 }
 
-function abrirAviso(id) {
-  modal('Enviar aviso ao usuário',
+function abrirVerificado(id, verificar) {
+  modal(verificar ? 'Verificar conta' : 'Retirar selo de verificado',
     `<p style="margin-bottom:10px;">${esc(nomeDe(id))}</p>
-     <div class="form-group"><label>Título</label><input class="input" id="fTitulo" maxlength="120" placeholder="Aviso da administração"></div>
-     <div class="form-group"><label>Mensagem</label><textarea class="input" id="fMsg" rows="4" maxlength="1000"></textarea></div>`,
-    'Enviar aviso',
+     ${verificar ? '<p class="form-hint">A conta recebe o selo de verificado agora, mesmo sem cumprir os critérios, e o usuário é avisado.</p>'
+       : '<div class="form-group"><label>Motivo (o usuário verá)</label><textarea class="input" id="fMotivo" rows="3" maxlength="500"></textarea></div>'}`,
+    verificar ? 'Verificar' : 'Retirar selo',
     async () => {
-      await api(`/api/admin/usuarios/${id}/aviso`, { method: 'POST', body: JSON.stringify({ titulo: $('fTitulo').value, mensagem: $('fMsg').value }) });
-      fechar(); toast('Aviso enviado');
+      await post(`/api/admin/usuarios/${id}/verificado`, { verificado: !!verificar, motivo: $('fMotivo') ? $('fMotivo').value : '' });
+      depois(id, verificar ? 'Conta verificada' : 'Selo de verificado retirado');
     });
 }
 
-async function detalhes(id) {
-  const d = await api(`/api/admin/usuarios/${id}/detalhes`);
-  const u = d.usuario;
-  modal('Detalhes: ' + u.nome,
-    `<p>Status: <strong>${esc(u.status)}</strong> · Saldo: <strong>${brl(u.saldo)}</strong></p>
-     ${u.motivo_bloqueio ? `<p style="margin:8px 0;">Motivo do ban: ${esc(u.motivo_bloqueio)} <small>(${data(u.bloqueado_em)})</small></p>` : ''}
-     <h4 style="margin:14px 0 6px;">Avisos enviados</h4>
-     ${d.avisos.map((a) => `<p style="font-size:.84rem;margin-bottom:6px;"><strong>${esc(a.titulo)}</strong> ${a.lido ? '' : '<span class="badge badge-amber">não lido</span>'}<br>${esc(a.mensagem)}<br><small>${data(a.criado_em)}</small></p>`).join('') || '<p class="form-hint">Nenhum.</p>'}
-     <h4 style="margin:14px 0 6px;">Histórico de saldo</h4>
-     ${d.historico_saldo.map((x) => `<p style="font-size:.84rem;margin-bottom:6px;">${x.tipo === 'adicionar' ? '+' : '−'} ${brl(x.valor)} (${brl(x.saldo_anterior)} → ${brl(x.saldo_novo)}) ${esc(x.motivo || '')}<br><small>${data(x.criado_em)}</small></p>`).join('') || '<p class="form-hint">Nenhum ajuste.</p>'}`,
-    null, null);
+function abrirNivel(id, atual) {
+  modal('Definir nível',
+    `<p style="margin-bottom:10px;">${esc(nomeDe(id))}</p>
+     <div class="form-group"><label>Nível da conta</label><select class="input" id="fNivel"><option value="">Automático (pelos cliques válidos)</option>${nomesNiveis.map((n) => `<option value="${esc(n)}"${n === atual ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div>
+     <p class="form-hint">Um nível escolhido aqui fica fixo até você voltar para "Automático".</p>`,
+    'Salvar',
+    async () => { await post(`/api/admin/usuarios/${id}/nivel`, { nivel: $('fNivel').value }); depois(id, 'Nível atualizado'); });
 }
 
+function abrirSelo(id, atual) {
+  const op = [['', 'Automático (pelo tempo de conta)'], ['iniciante', 'Iniciante'], ['intermediario', 'Intermediário'], ['veterano', 'Veterano']];
+  modal('Definir selo',
+    `<p style="margin-bottom:10px;">${esc(nomeDe(id))}</p>
+     <div class="form-group"><label>Selo da conta</label><select class="input" id="fSelo">${op.map((o) => `<option value="${o[0]}"${o[0] === atual ? ' selected' : ''}>${o[1]}</option>`).join('')}</select></div>`,
+    'Salvar',
+    async () => { await post(`/api/admin/usuarios/${id}/selo`, { selo: $('fSelo').value }); depois(id, 'Selo atualizado'); });
+}
+
+async function alternarSaque(id, liberar) {
+  if (!confirm(liberar ? 'Liberar o saque desta conta a qualquer dia do mês?' : 'Voltar o saque desta conta para os dias normais?')) return;
+  try { await post(`/api/admin/usuarios/${id}/saque-liberado`, { liberado: !!liberar }); depois(id, liberar ? 'Saque liberado' : 'Saque nos dias normais'); } catch (e) { toast(e.message); }
+}
+
+async function linkSenha(id) {
+  try {
+    const r = await post(`/api/admin/usuarios/${id}/link-senha`);
+    modal('Link de nova senha', `<p style="margin-bottom:10px;">Envie este link para ${esc(r.nome)}. Ele vale por ${r.validade_min} minutos e só funciona uma vez.</p>
+      <div class="link-copia"><input class="input" id="fLink" readonly value="${esc(r.link)}"><button class="btn btn-primary" onclick="copiar($('fLink').value)">Copiar</button></div>`, null, null);
+  } catch (e) { toast(e.message); }
+}
+async function copiar(txt) { try { await navigator.clipboard.writeText(txt); toast('Copiado'); } catch (e) { toast('Não foi possível copiar. Selecione e copie.'); } }
+
+function avisarUsuario(id) {
+  const u = usuarioDe(id);
+  fechar(); aba('especifico');
+  $('eUsuario').value = u ? u.email : String(id);
+  $('eTitulo').focus();
+}
+
+// ---------- links ----------
+async function carregarLinks() {
+  const d = await api('/api/admin/links?q=' + encodeURIComponent($('buscaLinks').value.trim()) + '&filtro=' + encodeURIComponent($('filtroLinks').value));
+  linksLista = d.links;
+  $('tbLinks').innerHTML = linksLista.map((l) => `<tr>
+    <td><a href="${esc(l.link_curto)}" target="_blank" rel="noopener">/r/${esc(l.slug)}</a><br><small>${esc(l.titulo || 'sem título')}</small>${Number(l.denuncias) ? ` <span class="badge badge-red">${l.denuncias} denúncia(s)</span>` : ''}</td>
+    <td class="wrap"><small>${esc(String(l.url_destino || '').slice(0, 90))}</small></td>
+    <td>${esc(l.usuario || '-')}<br><small>${esc(l.email || '')}</small></td>
+    <td>${l.etapas}</td><td>${num(l.cliques)}</td><td>${num(l.validos)}</td><td>${num(l.invalidos)}</td><td>${statusLink(l)}</td><td>${dia(l.criado_em)}</td>
+    <td><div class="acoes">
+      ${Number(l.bloqueado) ? `<button class="btn btn-sm btn-secondary" onclick="bloquearLink(${l.id},0)">Desbloquear</button>`
+        : `<button class="btn btn-sm btn-ghost" onclick="pausarLink(${l.id},${Number(l.ativo) ? 0 : 1})">${Number(l.ativo) ? 'Pausar' : 'Ativar'}</button><button class="btn btn-sm btn-danger" onclick="bloquearLink(${l.id},1)">Bloquear</button>`}
+      <button class="btn btn-sm btn-ghost" onclick="excluirLink(${l.id})">Excluir</button></div></td></tr>`).join('') || '<tr><td colspan="10" class="vazio">Nenhum link encontrado.</td></tr>';
+}
+async function pausarLink(id, ativo) { try { await post('/api/admin/links/' + id, { ativo: !!ativo }); toast(ativo ? 'Link ativado' : 'Link pausado'); carregarLinks(); } catch (e) { toast(e.message); } }
+function bloquearLink(id, bloquear) {
+  const l = linksLista.find((x) => x.id === id) || {};
+  if (!bloquear) return tentar(async () => { await post('/api/admin/links/' + id, { bloqueado: false }); toast('Link desbloqueado'); await carregarLinks(); });
+  modal('Bloquear link', `<p style="margin-bottom:10px;">/r/${esc(l.slug)}</p><div class="form-group"><label>Motivo (o dono do link verá)</label><textarea class="input" id="fMotivo" rows="3" maxlength="300" placeholder="Ex: destino proibido pelos termos"></textarea></div><p class="form-hint">Um link bloqueado sai do ar e o dono não consegue reativar.</p>`,
+    'Bloquear', async () => { await post('/api/admin/links/' + id, { bloqueado: true, motivo: $('fMotivo').value }); fechar(); toast('Link bloqueado'); tentar(carregarLinks); tentar(carregarDenuncias); });
+}
+async function excluirLink(id) {
+  const l = linksLista.find((x) => x.id === id) || {};
+  if (!confirm(`Excluir o link /r/${l.slug || id} e todo o histórico de cliques dele? Não dá para desfazer.`)) return;
+  try { await api('/api/admin/links/' + id, { method: 'DELETE' }); toast('Link excluído'); carregarLinks(); } catch (e) { toast(e.message); }
+}
+
+// ---------- saques ----------
 async function carregarSaques() {
   const d = await api('/api/admin/saques');
   saques = d.saques;
-  const cor = { pendente: 'badge-amber', aprovado: 'badge-cyan', pago: 'badge-green', recusado: 'badge-red' };
-  $('tbSaques').innerHTML = saques.map((s) => {
-    const aberto = s.status === 'pendente' || s.status === 'aprovado';
-    return `<tr><td>${s.id}</td><td>${esc(s.usuario || '#' + s.usuario_id)}<br><small class="text-muted">${esc(s.email || '')}</small></td><td>${brl(s.valor)}</td><td>${esc(s.tipo_pix)}</td><td>${esc(s.chave_pix)}</td><td>${esc(s.titular)}</td><td><span class="badge ${cor[s.status] || 'badge-muted'}">${esc(s.status)}</span></td><td>${data(s.criado_em)}</td>
-      <td><div class="acoes"><button class="btn btn-sm btn-ghost" onclick="copiar(${s.id})">Copiar PIX</button>${aberto ? `<button class="btn btn-sm btn-primary" onclick="saque(${s.id},'pago')">Marcar como Pago</button><button class="btn btn-sm btn-danger" onclick="saque(${s.id},'recusado')">Recusar</button>` : ''}</div></td></tr>`;
-  }).join('') || '<tr><td colspan="9">Nenhum saque.</td></tr>';
+  const cor = { pendente: 'badge-muted', aprovado: 'badge-muted', pago: 'badge-green', recusado: 'badge-red' };
+  $('tbSaques').innerHTML = saques.map((s) => `<tr><td>${s.id}</td><td>${esc(s.usuario || '#' + s.usuario_id)}${Number(s.verificado) ? VERIF : ''}<br><small>${esc(s.email || '')}</small></td><td><strong>${brl(s.valor)}</strong></td><td>${esc(s.tipo_pix)}</td><td>${esc(s.chave_pix)} <button class="btn btn-sm btn-ghost" onclick="copiar('${esc(String(s.chave_pix).replace(/['\\]/g, ''))}')">Copiar</button></td><td>${esc(s.titular)}</td>
+    <td><span class="badge ${cor[s.status] || 'badge-muted'}">${esc(s.status)}</span>${s.observacao ? `<br><small>${esc(s.observacao)}</small>` : ''}</td><td>${data(s.criado_em)}</td>
+    <td>${['pendente', 'aprovado'].includes(s.status) ? `<div class="acoes"><button class="btn btn-sm btn-primary" onclick="resolverSaque(${s.id},'pago')">Marcar pago</button><button class="btn btn-sm btn-danger" onclick="resolverSaque(${s.id},'recusado')">Recusar</button></div>` : '-'}</td></tr>`).join('') || '<tr><td colspan="9" class="vazio">Nenhum saque.</td></tr>';
+}
+function resolverSaque(id, status) {
+  const s = saques.find((x) => x.id === id) || {};
+  const pago = status === 'pago';
+  modal(pago ? 'Marcar saque como pago' : 'Recusar saque',
+    `<p style="margin-bottom:10px;">${esc(s.usuario || '')} · <strong>${brl(s.valor)}</strong><br><small>${esc(s.tipo_pix)}: ${esc(s.chave_pix)} · ${esc(s.titular)}</small></p>
+     <div class="form-group"><label>${pago ? 'Observação (opcional)' : 'Motivo da recusa (o usuário verá)'}</label><input class="input" id="fObs" maxlength="255"></div>
+     <p class="form-hint">${pago ? 'Confirme só depois de fazer o PIX.' : 'O valor volta para o saldo do usuário.'}</p>`,
+    pago ? 'Confirmar pagamento' : 'Recusar',
+    async () => { await post('/api/admin/saques/' + id, { status, observacao: $('fObs').value }); fechar(); toast(pago ? 'Saque marcado como pago' : 'Saque recusado'); tentar(carregarSaques); tentar(resumo); });
 }
 
-// Gera um link de redefinição de senha para enviar ao usuário (WhatsApp, e-mail...)
-async function linkSenha(id) {
-  if (!confirm('Gerar um link para ' + nomeDe(id) + ' criar uma nova senha? Envie só para o dono da conta.')) return;
+// ---------- verificações ----------
+async function carregarVerificacoes() {
+  const st = $('filtroVerif').value;
+  const d = await api('/api/admin/verificacoes?status=' + st);
+  $('tbVerif').innerHTML = d.pedidos.map((p) => `<tr><td><strong>${esc(p.nome)}</strong><br><small>${esc(p.email)}</small></td><td>${dia(p.conta_criada_em)}</td>
+    <td>${p.selo ? esc(p.selo) + ' · ' + esc(p.nivel) : '-'}</td>
+    <td class="wrap">${p.criterios ? `<div class="criterios">${p.criterios.map((k) => `<span class="${k.ok ? 'ok' : 'nao'}">${k.ok ? '✓' : '✕'} ${esc(k.texto)}${typeof k.atual === 'number' ? ' (' + num(k.atual) + ')' : ''}</span>`).join('')}</div>` : esc(p.motivo || '-')}</td>
+    <td>${data(p.criado_em)}${p.resolvido_em ? `<br><small>resolvido ${data(p.resolvido_em)}</small>` : ''}</td>
+    <td>${p.status === 'pendente' ? `<div class="acoes"><button class="btn btn-sm btn-primary" onclick="resolverVerif(${p.id},'aprovar')">Aprovar</button><button class="btn btn-sm btn-danger" onclick="resolverVerif(${p.id},'recusar')">Recusar</button></div>` : esc(p.status)}</td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Nenhum pedido aqui.</td></tr>';
+}
+function resolverVerif(id, acao) {
+  if (acao === 'aprovar') return tentar(async () => { await post('/api/admin/verificacoes/' + id, { acao }); toast('Conta verificada'); await carregarVerificacoes(); await resumo(); });
+  modal('Recusar pedido de verificação', '<div class="form-group"><label>Motivo (o usuário verá)</label><textarea class="input" id="fMotivo" rows="3" maxlength="500"></textarea></div>', 'Recusar',
+    async () => { await post('/api/admin/verificacoes/' + id, { acao, motivo: $('fMotivo').value }); fechar(); toast('Pedido recusado'); tentar(carregarVerificacoes); tentar(resumo); });
+}
+
+// ---------- configurações ----------
+function preencherConfig() {
+  for (const [k, v] of Object.entries(config)) {
+    const campo = $('c_' + k);
+    if (!campo) continue;
+    if (campo.type === 'checkbox') campo.checked = v === '1'; else campo.value = String(v).replace('.', ',');
+  }
+  ['manutencao_mensagem', 'manutencao_previsao'].forEach((k) => { $('c_' + k).value = config[k]; });
+  $('niveisLinhas').innerHTML = '';
+  config.niveis.forEach((n) => adicionarNivel(n));
+}
+async function carregarConfig() {
+  const d = await api('/api/admin/config');
+  config = d.config;
+  preencherConfig();
+}
+async function salvarConfig(chaves) {
+  const corpo = {};
+  chaves.forEach((k) => { const c = $('c_' + k); corpo[k] = c.type === 'checkbox' ? c.checked : c.value; });
+  if (corpo.manutencao === true && config.manutencao !== '1' && !confirm('Colocar o site em manutenção agora? Os usuários deixam de acessar o painel até você desligar.')) return;
+  if (corpo.links_ativos === false && config.links_ativos === '1' && !confirm('Tirar todos os links curtos do ar? Nenhum clique vai gerar ganho até você religar.')) return;
   try {
-    const d = await api('/api/admin/usuarios/' + id + '/link-senha', { method: 'POST', body: '{}' });
-    modal('Link de redefinição de senha', `<p class="text-muted" style="margin-bottom:10px">Envie este link para ${esc(d.nome)}. Vale ${d.validade_min} minutos e só funciona uma vez.</p><input class="input" id="mLinkSenha" readonly value="${esc(d.link)}" onclick="this.select()">`, 'Copiar link', async () => {
-      const v = $('mLinkSenha').value;
-      if (navigator.clipboard) await navigator.clipboard.writeText(v); else { $('mLinkSenha').select(); document.execCommand('copy'); }
-      toast('Link copiado');
-    });
+    const d = await post('/api/admin/config', corpo);
+    config = d.config; preencherConfig(); toast('Configurações salvas'); tentar(resumo);
+  } catch (e) { toast(e.message); }
+}
+function adicionarNivel(n) {
+  const linha = document.createElement('div');
+  linha.className = 'nivel-linha';
+  linha.innerHTML = `<span class="n"></span><input class="input nNome" maxlength="20" placeholder="Nome" value="${esc(n ? n.nome : '')}"><input class="input nCliques" inputmode="numeric" placeholder="0" value="${n ? n.cliques : ''}"><input class="input nBonus" inputmode="decimal" placeholder="0" value="${n ? String(n.bonus).replace('.', ',') : '0'}"><button type="button" class="rem" title="Remover nível" onclick="this.parentNode.remove();numerarNiveis()">✕</button>`;
+  $('niveisLinhas').appendChild(linha);
+  numerarNiveis();
+}
+function numerarNiveis() { document.querySelectorAll('#niveisLinhas .nivel-linha .n').forEach((e, i) => { e.textContent = i + 1; }); }
+async function salvarNiveis() {
+  const niveis = [...document.querySelectorAll('#niveisLinhas .nivel-linha')].map((l) => ({ nome: l.querySelector('.nNome').value, cliques: l.querySelector('.nCliques').value, bonus: l.querySelector('.nBonus').value }));
+  try {
+    const d = await post('/api/admin/config', { niveis });
+    config = d.config; preencherConfig(); toast('Níveis salvos');
   } catch (e) { toast(e.message); }
 }
 
-function copiar(id) {
-  const s = saques.find((x) => x.id === id); if (!s) return;
-  const ok = () => toast('Chave PIX copiada');
-  if (navigator.clipboard) navigator.clipboard.writeText(s.chave_pix).then(ok, () => toast('Falha ao copiar'));
-  else { const t = document.createElement('textarea'); t.value = s.chave_pix; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); ok(); }
+// ---------- comunicados / avisos ----------
+async function enviarUniversal() {
+  if (!confirm('Enviar este comunicado para TODOS os usuários?')) return;
+  try {
+    await post('/api/admin/avisos/universal', { titulo: $('uTitulo').value, mensagem: $('uMsg').value });
+    $('uTitulo').value = ''; $('uMsg').value = ''; toast('Comunicado enviado'); listarUniversal();
+  } catch (e) { toast(e.message); }
+}
+async function enviarEspecifico() {
+  try {
+    const r = await post('/api/admin/avisos/especifico', { usuario: $('eUsuario').value, titulo: $('eTitulo').value, mensagem: $('eMsg').value });
+    $('eTitulo').value = ''; $('eMsg').value = ''; toast('Aviso enviado para ' + r.usuario); listarEspecifico();
+  } catch (e) { toast(e.message); }
+}
+async function apagarAviso(id, tipo) {
+  if (!confirm('Apagar? O usuário deixará de ver esta notificação.')) return;
+  try { await api('/api/admin/avisos/' + id, { method: 'DELETE' }); tipo === 'u' ? listarUniversal() : listarEspecifico(); } catch (e) { toast(e.message); }
+}
+async function listarUniversal() {
+  const d = await api('/api/admin/avisos?tipo=universal');
+  $('tbUniversal').innerHTML = d.avisos.map((a) => `<tr><td>${data(a.criado_em)}</td><td class="wrap"><strong>${esc(a.titulo)}</strong><br>${esc(a.mensagem)}</td><td>${num(a.lidos)}</td><td><button class="btn btn-sm btn-danger" onclick="apagarAviso(${a.id},'u')">Apagar</button></td></tr>`).join('') || '<tr><td colspan="4" class="vazio">Nenhum comunicado.</td></tr>';
+}
+async function listarEspecifico() {
+  const d = await api('/api/admin/avisos?tipo=especifico');
+  $('tbEspecifico').innerHTML = d.avisos.map((a) => `<tr><td>${data(a.criado_em)}</td><td>${esc(a.usuario || '#' + a.usuario_id)}<br><small>${esc(a.email || '')}</small></td><td class="wrap"><strong>${esc(a.titulo)}</strong><br>${esc(a.mensagem)}</td><td>${Number(a.lidos) ? 'sim' : 'não'}</td><td><button class="btn btn-sm btn-danger" onclick="apagarAviso(${a.id},'e')">Apagar</button></td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Nenhum aviso.</td></tr>';
 }
 
-async function saque(id, novo) {
-  let observacao = '';
-  if (novo === 'recusado') { observacao = prompt('Motivo da recusa (opcional). O valor será devolvido ao saldo do usuário:'); if (observacao === null) return; }
-  else if (!confirm('Confirmar que o PIX deste saque já foi pago?')) return;
-  try { await api('/api/admin/saques/' + id, { method: 'POST', body: JSON.stringify({ status: novo, observacao }) }); toast('Saque atualizado'); carregarSaques(); } catch (e) { toast(e.message); }
+// ---------- denúncias, mensagens e registro ----------
+async function carregarDenuncias() {
+  const d = await api('/api/admin/denuncias');
+  linksLista = d.denuncias.filter((x) => x.slug).map((x) => ({ id: x.link_id, slug: x.slug }));
+  $('tbDenuncias').innerHTML = d.denuncias.map((x) => `<tr><td>${data(x.criado_em)}</td><td>${x.slug ? '/r/' + esc(x.slug) + '<br>' + statusLink(x) : '<small>link excluído</small>'}</td><td class="wrap"><small>${esc(String(x.url_destino || '').slice(0, 90))}</small></td><td>${esc(x.usuario || '-')}<br><small>${esc(x.email || '')}</small></td><td>${esc(x.motivo)}</td>
+    <td><div class="acoes">${x.slug && !Number(x.bloqueado) ? `<button class="btn btn-sm btn-danger" onclick="bloquearLink(${x.link_id},1)">Bloquear link</button>` : ''}<button class="btn btn-sm btn-ghost" onclick="apagarItem('denuncias',${x.id})">Arquivar</button></div></td></tr>`).join('') || '<tr><td colspan="6" class="vazio">Nenhuma denúncia.</td></tr>';
+}
+async function carregarMensagens() {
+  const d = await api('/api/admin/mensagens');
+  $('tbMensagens').innerHTML = d.mensagens.map((m) => `<tr><td>${data(m.criado_em)}</td><td>${esc(m.nome)}<br><small><a href="mailto:${esc(m.email)}">${esc(m.email)}</a></small></td><td>${esc(m.assunto || '-')}</td><td class="wrap">${esc(m.mensagem)}</td><td><button class="btn btn-sm btn-ghost" onclick="apagarItem('mensagens',${m.id})">Apagar</button></td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Nenhuma mensagem.</td></tr>';
+}
+async function apagarItem(tipo, id) {
+  if (!confirm('Apagar este item?')) return;
+  try { await api(`/api/admin/${tipo}/${id}`, { method: 'DELETE' }); tipo === 'denuncias' ? carregarDenuncias() : carregarMensagens(); tentar(resumo); } catch (e) { toast(e.message); }
+}
+async function carregarRegistro() {
+  const d = await api('/api/admin/registro');
+  $('tbRegistro').innerHTML = d.registro.map((r) => `<tr><td>${data(r.criado_em)}</td><td>${esc(r.admin)}</td><td>${esc(String(r.acao).replace(/_/g, ' '))}</td><td>${esc(r.alvo || '-')}</td><td class="wrap">${esc(r.detalhe || '')}</td></tr>`).join('') || '<tr><td colspan="5" class="vazio">Nada registrado ainda.</td></tr>';
 }
 
-resumo().catch(() => {});
+tentar(resumo);
 </script>
 </body>
 </html>

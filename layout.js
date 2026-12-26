@@ -1,13 +1,13 @@
 const cfg = require('./config');
 
-const LOGO = '<span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>';
+const LOGO = '<span class="brand-icon"><img src="/img/logo-line.png" alt="Line Rede" class="brand-logo"></span>';
 
 function header(ativo) {
   const item = (href, txt, key) => `<li><a href="${href}"${ativo === key ? ' style="color:var(--text-primary);"' : ''}>${txt}</a></li>`;
   const links = [item('/', 'Início', 'home'), item('/sobre', 'Sobre', 'sobre'), item('/contato', 'Contato', 'contato')];
   return `<header class="navbar">
     <div class="container navbar-inner">
-      <a href="/" class="brand">${LOGO} Line Rede</a>
+      <a href="/" class="brand">${LOGO}</a>
       <ul class="nav-links">${links.join('')}</ul>
       <div class="nav-actions">
         <a href="/login" class="btn btn-ghost">Entrar</a>

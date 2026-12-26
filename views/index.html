@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/js/tema.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/transicao.css">
   <script src="/js/transicao.js"></script>
@@ -17,8 +18,7 @@
   <header class="navbar">
     <div class="container navbar-inner">
       <a href="/" class="brand">
-        <span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>
-        Line Rede
+        <span class="brand-icon"><img src="/img/logo-line.png" alt="Line Rede" class="brand-logo"></span>
       </a>
 
       <ul class="nav-links" id="navLinks">
@@ -60,36 +60,42 @@
         <div class="hero-panel hero-chart" aria-hidden="true">
           <div class="hc-head">
             <div>
-              <div class="hc-label">Ganhos nos últimos 7 dias</div>
-              <div class="hc-valor">R$ <span id="hcValor">0,00</span></div>
+              <div class="hc-label">Seus ganhos nos últimos 7 dias</div>
+              <div class="hc-valor"><small>R$</small><span id="hcValor">0,00</span></div>
+              <div class="hc-delta"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg>24%</b><span>acima da semana anterior</span></div>
             </div>
             <span class="hc-live"><i></i>Ao vivo</span>
           </div>
 
           <div class="hc-graf">
-            <svg viewBox="0 0 400 170" preserveAspectRatio="none">
+            <div class="hc-colunas"><i style="--h:26%"></i><i style="--h:38%"></i><i style="--h:33%"></i><i style="--h:52%"></i><i style="--h:60%"></i><i style="--h:78%"></i><i style="--h:94%"></i></div>
+            <svg viewBox="0 0 400 190" preserveAspectRatio="none">
               <defs>
                 <linearGradient id="hcFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color="#ffffff" stop-opacity=".38"/>
-                  <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop class="hc-stop" offset="0" stop-opacity=".34"/>
+                  <stop class="hc-stop" offset="1" stop-opacity="0"/>
                 </linearGradient>
               </defs>
-              <g class="hc-grade"><line x1="0" y1="42" x2="400" y2="42"/><line x1="0" y1="85" x2="400" y2="85"/><line x1="0" y1="128" x2="400" y2="128"/></g>
-              <path class="hc-area" d="M0,140 C35,132 45,118 67,116 S105,128 133,104 S175,70 200,78 S245,96 267,60 S310,40 333,44 S375,22 400,14 L400,170 L0,170 Z" fill="url(#hcFill)"/>
-              <path class="hc-linha" pathLength="1" d="M0,140 C35,132 45,118 67,116 S105,128 133,104 S175,70 200,78 S245,96 267,60 S310,40 333,44 S375,22 400,14"/>
+              <g class="hc-grade"><line x1="0" y1="47" x2="400" y2="47"/><line x1="0" y1="95" x2="400" y2="95"/><line x1="0" y1="143" x2="400" y2="143"/></g>
+              <path class="hc-area" d="M0,160 C35,152 45,134 67,132 S105,146 133,118 S175,80 200,90 S245,110 267,68 S310,46 333,50 S375,26 400,16 L400,190 L0,190 Z" fill="url(#hcFill)"/>
+              <path class="hc-linha" pathLength="1" d="M0,160 C35,152 45,134 67,132 S105,146 133,118 S175,80 200,90 S245,110 267,68 S310,46 333,50 S375,26 400,16"/>
             </svg>
+            <span class="hc-guia"></span>
             <span class="hc-ponto"></span>
-            <span class="hc-tag">+ R$ 0,02 <small>novo clique</small></span>
+            <span class="hc-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Novo clique válido</span>
           </div>
-
-          <div class="hc-barras">
-            <div><i style="--h:34%"></i><b>S</b></div><div><i style="--h:46%"></i><b>T</b></div><div><i style="--h:40%"></i><b>Q</b></div><div><i style="--h:62%"></i><b>Q</b></div><div><i style="--h:55%"></i><b>S</b></div><div><i style="--h:80%"></i><b>S</b></div><div class="hoje"><i style="--h:100%"></i><b>D</b></div>
-          </div>
+          <div class="hc-dias"><b>Seg</b><b>Ter</b><b>Qua</b><b>Qui</b><b>Sex</b><b>Sáb</b><b class="hoje">Hoje</b></div>
 
           <div class="hc-stats">
-            <div><span>Cliques</span><strong id="hcCliques">0</strong></div>
-            <div><span>Concluíram</span><strong>86%</strong></div>
-            <div><span>Saque</span><strong class="verde">PIX</strong></div>
+            <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Links ativos</span><strong id="hcLinks">0</strong></div>
+            <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Concluíram</span><strong>86%</strong></div>
+            <div><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg>Saque</span><strong>PIX</strong></div>
+          </div>
+
+          <div class="hc-pix">
+            <span class="hc-pix-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div><strong>Saque enviado</strong><span>O valor caiu na sua chave PIX</span></div>
+            <em>agora</em>
           </div>
           <p class="hc-nota">Painel de exemplo. Os valores mudam conforme seus cliques.</p>
         </div>
@@ -197,8 +203,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <a href="/" class="brand">
-            <span class="brand-icon"><img src="/img/logo.png" alt="Line Rede" class="brand-logo"></span>
-            Line Rede
+            <span class="brand-icon"><img src="/img/logo-line.png" alt="Line Rede" class="brand-logo"></span>
           </a>
           <p>Encurtador de URLs que paga por clique, com saques via PIX.</p>
         </div>
@@ -252,7 +257,7 @@
         }
         requestAnimationFrame(passo);
       }
-      setTimeout(function () { contar('hcValor', 184.6, 2, 1900); contar('hcCliques', 9230, 0, 1900); }, 650);
+      setTimeout(function () { contar('hcValor', 184.6, 2, 1900); contar('hcLinks', 12, 0, 1400); }, 650);
     })();
   </script>
 </body>

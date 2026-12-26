@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="/js/tema.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/dashboard.css">
   <link rel="stylesheet" href="/css/transicao.css">
@@ -21,11 +22,15 @@
     <!-- Menu lateral -->
     <aside class="sidebar" id="sidebar">
       <a href="/dashboard.html" class="sidebar-banner" aria-label="Line Rede">
-        <!-- Para usar uma imagem de banner própria, salve-a como views/img/banner.png -->
-        <img class="sidebar-banner-full" src="/img/banner.png" alt="Line Rede" onload="this.parentNode.classList.add('com-imagem')" onerror="this.remove()">
+                <img class="sidebar-banner-full" src="/img/logo-line.png" alt="Line Rede" onload="this.parentNode.classList.add('com-imagem')" onerror="this.remove()">
         <img class="sidebar-banner-logo" src="/img/logo.png" alt="">
         <span>Line Rede</span>
       </a>
+
+      <button type="button" class="btn-novo-link" data-tab="criar" onclick="trocarAba('criar', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Novo Link
+      </button>
 
       <div class="sidebar-label">Painel</div>
       <ul class="sidebar-nav">
@@ -34,14 +39,6 @@
             <span class="sidebar-link-main">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
               Dashboard
-            </span>
-          </button>
-        </li>
-        <li>
-          <button class="sidebar-link" data-tab="criar" onclick="trocarAba('criar', this)">
-            <span class="sidebar-link-main">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-              Gerar Link
             </span>
           </button>
         </li>
@@ -79,6 +76,14 @@
       <div class="sidebar-label">Conta</div>
       <ul class="sidebar-nav">
         <li>
+          <button class="sidebar-link" data-tab="conta" onclick="trocarAba('conta', this)">
+            <span class="sidebar-link-main">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/></svg>
+              Nível e Verificação
+            </span>
+          </button>
+        </li>
+        <li>
           <button class="sidebar-link" data-tab="perfil" onclick="trocarAba('perfil', this)">
             <span class="sidebar-link-main">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -97,6 +102,13 @@
       </ul>
 
       <div class="sidebar-footer">
+        <button type="button" class="sidebar-link" data-tema-alternar>
+          <span class="sidebar-link-main">
+            <svg class="tema-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="tema-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <span class="tema-escuro-txt">Modo claro</span><span class="tema-claro-txt">Modo escuro</span>
+          </span>
+        </button>
         <a href="/auth/logout" class="sidebar-link sair">
           <span class="sidebar-link-main">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
@@ -116,12 +128,16 @@
           <button type="button" class="top-profile" onclick="trocarAba('perfil')" title="Abrir minhas configurações">
             <span class="user-avatar" id="topAvatar"></span>
             <span class="top-profile-info">
-              <span class="top-profile-name" id="topName">Carregando...</span>
+              <span class="top-profile-name"><span id="topName">Carregando...</span><span id="topVerificado"></span></span>
               <span class="top-profile-saldo">Saldo disponível: <strong id="topbarSaldo">R$ 0,00</strong></span>
             </span>
           </button>
         </div>
         <div class="dash-topbar-actions">
+          <button type="button" class="btn-novo-link compacto" onclick="trocarAba('criar')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo Link
+          </button>
           <div class="notif-wrap" id="notifWrap">
             <button type="button" class="notif-btn" id="notifBtn" aria-label="Notificações" onclick="toggleNotif(event)">
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
@@ -214,7 +230,7 @@
           </div>
         </section>
 
-        <!-- ABA: GERAR LINK -->
+        <!-- ABA: NOVO LINK -->
         <section class="tab-panel" id="tab-criar">
           <div class="panel-card estreito">
             <form id="createForm">
@@ -424,8 +440,10 @@
             <div class="profile-head">
               <div class="user-avatar avatar-lg" id="perfilAvatar"></div>
               <div class="profile-head-info">
-                <h2 id="perfilNomeTitulo">Carregando...</h2>
+                <h2><span id="perfilNomeTitulo">Carregando...</span><span id="perfilVerificado"></span></h2>
                 <p id="perfilEmailTitulo"></p>
+                <div class="conta-chips" id="perfilChips"></div>
+                <p class="conta-desde" id="perfilDesde"></p>
                 <div class="profile-photo-actions">
                   <label class="btn btn-secondary btn-sm" for="avatarInput">Trocar foto</label>
                   <input type="file" id="avatarInput" accept="image/png,image/jpeg,image/webp" hidden>
@@ -456,6 +474,34 @@
               <button type="submit" class="btn btn-primary">Salvar dados</button>
               <div id="perfilMsg" class="alert"></div>
             </form>
+          </div>
+        </section>
+
+        <!-- ABA: NÍVEL, SELO E VERIFICAÇÃO -->
+        <section class="tab-panel" id="tab-conta">
+          <div class="conta-grid">
+            <div class="panel-card">
+              <div class="panel-header"><div><h2>Selo da conta</h2><p id="contaDesde">Carregando...</p></div><span id="contaSeloChip"></span></div>
+              <div class="selo-trilha" id="contaSelos"></div>
+              <p class="form-hint" id="contaSeloProx"></p>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-header"><div><h2>Nível da conta</h2><p>Sobe com os cliques válidos dos seus links.</p></div><span id="contaNivelChip"></span></div>
+              <div class="nivel-barra"><div class="nivel-barra-fill" id="contaNivelBarra"></div></div>
+              <p class="form-hint" id="contaNivelProx"></p>
+              <div class="nivel-lista" id="contaNiveis"></div>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-top:14px;">
+            <div class="panel-header"><div><h2>Conta verificada</h2><p>Cumpra todos os critérios para receber o selo de verificado.</p></div><span id="contaVerifChip"></span></div>
+            <div class="verif-lista" id="contaCriterios"></div>
+            <div class="verif-acao">
+              <button type="button" class="btn btn-primary" id="btnVerificar" onclick="pedirVerificacao()" disabled>Solicitar verificação</button>
+              <span class="form-hint" id="contaVerifInfo"></span>
+            </div>
+            <div id="contaVerifMsg" class="alert"></div>
           </div>
         </section>
 
@@ -613,12 +659,22 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    (function () {
+      const original = window.fetch;
+      window.fetch = async function () {
+        const resp = await original.apply(this, arguments);
+        if (resp.status === 503 && resp.headers.get('X-Manutencao') === '1') window.location.reload();
+        return resp;
+      };
+    })();
+
     const TITULOS_ABAS = {
       overview: 'Dashboard',
-      criar: 'Gerar Link',
+      criar: 'Novo Link',
       links: 'Meus Links',
       saques: 'Saques',
       convites: 'Convide e Ganhe',
+      conta: 'Nível e Verificação',
       perfil: 'Configurações',
       suporte: 'Suporte'
     };
@@ -628,6 +684,7 @@
       links: 'Todos os links que você já criou.',
       saques: 'Peça seu saque via PIX e acompanhe os pagamentos.',
       convites: 'Convide pessoas e ganhe um bônus sobre os ganhos delas.',
+      conta: 'Seu selo, seu nível e o caminho para ser verificado.',
       perfil: 'Dados da sua conta.',
       suporte: 'Fale com a nossa equipe.'
     };
@@ -671,10 +728,10 @@
 
     function trocarAbaReal(tab, btnEl) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.sidebar-link[data-tab]').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.sidebar [data-tab]').forEach(b => b.classList.remove('active'));
 
       el('tab-' + tab).classList.add('active');
-      const targetBtn = btnEl || document.querySelector(`.sidebar-link[data-tab="${tab}"]`);
+      const targetBtn = (btnEl && btnEl.closest('.sidebar') ? btnEl : null) || document.querySelector(`.sidebar [data-tab="${tab}"]`);
       if (targetBtn) targetBtn.classList.add('active');
 
       el('topbarTitle').textContent = TITULOS_ABAS[tab] || 'Painel';
@@ -685,6 +742,7 @@
       if (tab === 'overview') desenharGrafico();
       if (tab === 'saques') return carregarSaques();
       if (tab === 'convites') return carregarConvites();
+      if (tab === 'conta') return carregarConta();
     }
 
     // ---------- Convide e Ganhe ----------
@@ -770,6 +828,102 @@
       } catch {
         mostrarToast('Não foi possível copiar automaticamente.');
       }
+    }
+
+    // ---------- Selo, nível e verificação ----------
+    let contaAtual = null;
+    const ICONE_VERIFICADO = '<span class="selo-verificado" title="Conta verificada" aria-label="Conta verificada"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>';
+    const dataBr = (d) => { try { return new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+
+    function textoDesde(c) {
+      const dias = Number(c.dias_de_conta || 0);
+      const ha = dias === 0 ? 'hoje' : dias === 1 ? 'há 1 dia' : 'há ' + fmtNumero(dias) + ' dias';
+      return 'Conta criada em ' + dataBr(c.criado_em) + ' · ' + ha;
+    }
+
+    function pintarConta() {
+      const c = contaAtual;
+      if (!c) return;
+      const v = c.verificacao;
+      const chipSelo = '<span class="chip-selo selo-' + c.selo.chave + '">' + escapeHtml(c.selo.nome) + '</span>';
+      const chipNivel = '<span class="chip-nivel">Nível ' + c.nivel.numero + ' · ' + escapeHtml(c.nivel.nome) + '</span>';
+
+      el('topVerificado').innerHTML = v.verificado ? ICONE_VERIFICADO : '';
+      el('perfilVerificado').innerHTML = v.verificado ? ICONE_VERIFICADO : '';
+      el('perfilChips').innerHTML = chipSelo + chipNivel + (v.verificado ? '<span class="chip-nivel">Verificada</span>' : '');
+      el('perfilDesde').textContent = textoDesde(c);
+
+      // Selo por tempo de conta
+      el('contaDesde').textContent = textoDesde(c);
+      el('contaSeloChip').innerHTML = chipSelo;
+      const ordem = ['iniciante', 'intermediario', 'veterano'];
+      const nomes = { iniciante: 'Iniciante', intermediario: 'Intermediário', veterano: 'Veterano' };
+      const quando = { iniciante: 'Conta nova', intermediario: 'A partir de ' + c.selo.regras.intermediario_dias + ' dias', veterano: 'A partir de ' + c.selo.regras.veterano_dias + ' dias' };
+      const pos = ordem.indexOf(c.selo.chave);
+      el('contaSelos').innerHTML = ordem.map((k, i) =>
+        '<div class="selo-passo' + (i < pos ? ' feito' : '') + (i === pos ? ' atual' : '') + '"><span class="selo-bola">' + (i + 1) + '</span><strong>' + nomes[k] + '</strong><small>' + quando[k] + '</small></div>'
+      ).join('');
+      el('contaSeloProx').textContent = c.selo.proximo
+        ? (c.selo.proximo.faltam_dias > 0 ? 'Faltam ' + fmtNumero(c.selo.proximo.faltam_dias) + ' dia(s) para o selo ' + c.selo.proximo.nome + '.' : '')
+        : 'Você já tem o selo mais alto.';
+
+      // Nível
+      el('contaNivelChip').innerHTML = chipNivel;
+      el('contaNivelBarra').style.width = c.nivel.progresso + '%';
+      el('contaNivelProx').textContent = c.nivel.proximo
+        ? fmtNumero(c.cliques_validos) + ' cliques válidos · faltam ' + fmtNumero(c.nivel.proximo.faltam) + ' para o nível ' + c.nivel.proximo.nome + '.'
+        : fmtNumero(c.cliques_validos) + ' cliques válidos · você está no nível máximo.';
+      el('contaNiveis').innerHTML = c.niveis.map((n, i) =>
+        '<div class="nivel-item' + (n.atual ? ' atual' : '') + (n.alcancado ? ' feito' : '') + '"><span class="nivel-num">' + (i + 1) + '</span><div><strong>' + escapeHtml(n.nome) + '</strong><small>' +
+        (n.cliques > 0 ? 'A partir de ' + fmtNumero(n.cliques) + ' cliques válidos' : 'Nível inicial') +
+        (Number(n.bonus) > 0 ? ' · +' + String(n.bonus).replace('.', ',') + '% nos ganhos' : '') + '</small></div>' +
+        (n.atual ? '<span class="badge badge-on">Seu nível</span>' : '') + '</div>'
+      ).join('');
+
+      // Verificação
+      el('contaVerifChip').innerHTML = v.verificado ? '<span class="badge badge-on">Verificada</span>' : v.pendente ? '<span class="badge badge-muted">Em análise</span>' : '<span class="badge badge-muted">Não verificada</span>';
+      el('contaCriterios').innerHTML = v.criterios.map((k) => {
+        const numero = typeof k.atual === 'number';
+        const progresso = numero ? fmtNumero(Math.min(k.atual, k.meta)) + ' de ' + fmtNumero(k.meta) : '';
+        return '<div class="verif-item' + (k.ok ? ' ok' : '') + '"><span class="verif-marca">' + (k.ok ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' : '') + '</span><span class="verif-texto">' + escapeHtml(k.texto) + '</span><small>' + (k.ok ? 'Concluído' : (progresso || 'Pendente')) + '</small></div>';
+      }).join('');
+      const btn = el('btnVerificar');
+      btn.hidden = v.verificado;
+      btn.disabled = !v.pode_solicitar;
+      let info = '';
+      if (v.verificado) info = 'Sua conta é verificada' + (v.verificado_em ? ' desde ' + dataBr(v.verificado_em) : '') + '.';
+      else if (v.pendente) info = 'Seu pedido está em análise pela administração.';
+      else if (v.aguarde_dias > 0) info = (v.pedido && v.pedido.status === 'revogado' ? 'O selo de verificado foi retirado pela administração' : 'Seu último pedido não foi aprovado') + (v.pedido && v.pedido.motivo ? ' (' + v.pedido.motivo + ')' : '') + '. Você poderá pedir de novo em ' + v.aguarde_dias + ' dia(s).';
+      else if (!v.apto) info = 'Conclua todos os critérios acima para liberar o pedido.';
+      else info = v.automatica ? 'Tudo certo: ao pedir, sua conta é verificada na hora.' : 'Tudo certo: envie o pedido para a administração analisar.';
+      el('contaVerifInfo').textContent = info;
+    }
+
+    async function carregarConta() {
+      try {
+        const resp = await fetch('/conta/status', { headers: { Accept: 'application/json' } });
+        if (!resp.ok) return;
+        contaAtual = await resp.json();
+        pintarConta();
+      } catch (e) { /* mantém o que já está na tela */ }
+    }
+
+    async function pedirVerificacao() {
+      const msg = el('contaVerifMsg');
+      msg.className = 'alert';
+      el('btnVerificar').disabled = true;
+      try {
+        const resp = await fetch('/conta/verificacao', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: '{}' });
+        const dados = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(dados.erro || 'Não foi possível enviar o pedido.');
+        msg.className = 'alert alert-success';
+        msg.textContent = dados.mensagem;
+        mostrarToast(dados.mensagem);
+      } catch (e) {
+        msg.className = 'alert alert-error';
+        msg.textContent = e.message;
+      }
+      carregarConta();
     }
 
     // ---------- Identidade (foto, nome e saldo no topo) ----------
@@ -950,7 +1104,7 @@
       const base = y(0);
 
       let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NOMES_METRICA[k]} por dia">`;
-      svg += '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bdbdbd" stop-opacity="0.5"/><stop offset="0.55" stop-color="#8a8a8a" stop-opacity="0.2"/><stop offset="1" stop-color="#6a6a6a" stop-opacity="0.03"/></linearGradient></defs>';
+      svg += '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--n-bd)" stop-opacity="0.5"/><stop offset="0.55" style="stop-color:var(--n-8a)" stop-opacity="0.2"/><stop offset="1" style="stop-color:var(--n-6a)" stop-opacity="0.03"/></linearGradient></defs>';
 
       for (let j = 0; j <= 4; j++) {
         const v = passo * j;
@@ -1389,6 +1543,7 @@
         carregarEstatisticas();
         carregarGrafico();
         carregarLinks();
+        carregarConta();
       }
     })();
   </script>
