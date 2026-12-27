@@ -819,3 +819,10 @@ table.data-table tbody tr:hover { background: rgba(var(--ink), 0.015); }
   .navbar-inner { gap: 4px; }
   .navbar .menu-toggle { padding-left: 4px; padding-right: 4px; min-width: 0; width: 30px; }
 }
+
+/* Preenchimento automático: mantém o campo nas cores do tema (o navegador clareava o fundo) */
+.input:-webkit-autofill, .input:-webkit-autofill:hover, .input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-base) inset;
+  -webkit-text-fill-color: var(--text-primary);
+  caret-color: var(--text-primary);
+}

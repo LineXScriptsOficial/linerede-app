@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function () {
     campo.style.paddingRight = '48px';
     var b = document.createElement('button');
     b.type = 'button';
-    b.style.cssText = 'position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;background:none;border:0;color:inherit;opacity:.65;cursor:pointer';
+    b.style.cssText = 'position:absolute;z-index:2;right:5px;top:50%;transform:translateY(-50%);width:36px;height:34px;display:grid;place-items:center;padding:0;background:var(--bg-elevated);border:1px solid var(--border-strong);border-radius:8px;color:var(--text-primary);cursor:pointer';
     function pintar() {
       var ver = campo.type === 'text';
       b.innerHTML = ver ? riscado : aberto;
