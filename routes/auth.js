@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
+const sessoes = require('../sessao');
 const db = require('../db');
 const crypto = require('crypto');
 const autenticar = require('../middleware/auth');
@@ -35,9 +35,6 @@ function cookieOptions(lembrar = true) {
   };
   if (lembrar) opcoes.maxAge = DIAS_LEMBRAR * 24 * 60 * 60 * 1000;
   return opcoes;
-}
-function validadeToken(lembrar = true) {
-  return lembrar ? DIAS_LEMBRAR + 'd' : '12h';
 }
 
 function limparTelefone(tel) {
@@ -102,7 +99,7 @@ router.post('/cadastro', async (req, res) => {
 
   if (telefoneDigitos.length < 10 || telefoneDigitos.length > 15) {
     return res.status(400).json({
-      erro: 'Informe um número de telefone/WhatsApp válido com DDD (ex: 71982163932).'
+      erro: 'Informe um número de telefone/WhatsApp válido com DDD (ex: 11912345678).'
     });
   }
 
@@ -129,8 +126,8 @@ router.post('/cadastro', async (req, res) => {
 
     const hash = await bcrypt.hash(senha, 10);
     const [resultado] = await db.query(
-      'INSERT INTO usuarios (nome, email, senha_hash, telefone, fonte_trafego) VALUES (?, ?, ?, ?, ?)',
-      [nome, email, hash, telefoneDigitos, fonteTrafego]
+      'INSERT INTO usuarios (nome, email, senha_hash, telefone, fonte_trafego, pais) VALUES (?, ?, ?, ?, ?, ?)',
+      [nome, email, hash, telefoneDigitos, fonteTrafego, require('../paises')[req.body.pais] ? req.body.pais : 'BR']
     );
 
     // Convide e Ganhe: liga a conta nova a quem enviou o convite (um código inválido é ignorado)
@@ -141,11 +138,7 @@ router.post('/cadastro', async (req, res) => {
       }
     } catch (e) { console.error('Convite no cadastro:', e.message); }
 
-    const token = jwt.sign(
-      { id: resultado.insertId, nome, email },
-      process.env.JWT_SECRET,
-      { expiresIn: validadeToken(true) }
-    );
+    const token = sessoes.criar({ id: resultado.insertId, nome, email }, hash, DIAS_LEMBRAR);
     res.cookie('token', token, cookieOptions(true));
     res.json({ sucesso: true, redirect: '/dashboard' });
   } catch (err) {
@@ -188,11 +181,7 @@ router.post('/login', async (req, res) => {
       return res.status(403).json({ erro: 'Conta bloqueada.' + (usuario.motivo_bloqueio ? ' Motivo: ' + usuario.motivo_bloqueio : '') + ' Entre em contato com o suporte.' });
     }
 
-    const token = jwt.sign(
-      { id: usuario.id, nome: usuario.nome, email: usuario.email },
-      process.env.JWT_SECRET,
-      { expiresIn: validadeToken(lembrar) }
-    );
+    const token = sessoes.criar(usuario, usuario.senha_hash, lembrar ? DIAS_LEMBRAR : 0.5);
     res.cookie('token', token, cookieOptions(lembrar));
     res.json({ sucesso: true, redirect: '/dashboard' });
   } catch (err) {

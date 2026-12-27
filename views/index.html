@@ -44,7 +44,7 @@
         <div>
           <h1>Encurte links e <span class="text-gradient">ganhe dinheiro</span> com eles</h1>
           <p>
-            Transforme cada compartilhamento em renda. Crie seu link em segundos, divulgue no WhatsApp, nas redes ou no seu canal, acompanhe os cliques válidos e <strong>receba no seu PIX</strong>.
+            Transforme links longos em URLs curtas, compartilhe onde quiser e ganhe por cada clique válido. <strong>Receba direto no seu PIX.</strong>
           </p>
           <div class="hero-cta">
             <a href="/cadastro" class="btn btn-primary btn-lg">Criar conta grátis</a>
@@ -219,12 +219,11 @@
         </div>
 
         <div class="footer-col">
-          <h4>Conta e Suporte</h4>
+          <h4>Conta</h4>
           <ul>
             <li><a href="/login">Entrar no painel</a></li>
             <li><a href="/cadastro">Criar conta</a></li>
             <li><a href="/contato">Contato</a></li>
-            <li><a href="/contato">Suporte</a></li>
           </ul>
         </div>
 
@@ -257,7 +256,23 @@
         }
         requestAnimationFrame(passo);
       }
-      setTimeout(function () { contar('hcValor', 184.6, 2, 1900); contar('hcLinks', 12, 0, 1400); }, 650);
+      setTimeout(function () { contar('hcValor', 212.52, 2, 1900); contar('hcLinks', 12, 0, 1400); }, 650);
+    })();
+  </script>
+  <a href="/cadastro" class="btn btn-primary btn-lg cta-fixo" id="ctaFixo">Criar conta grátis</a>
+  <style>
+    .cta-fixo { display: none; }
+    @media (max-width: 820px) {
+      .cta-fixo { display: flex; justify-content: center; position: fixed; left: 16px; right: 16px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 90; box-shadow: 0 6px 24px rgba(0,0,0,.45); transform: translateY(160%); visibility: hidden; transition: transform .25s, visibility .25s; }
+      .cta-fixo.visivel { transform: none; visibility: visible; }
+      body { padding-bottom: 76px; }
+    }
+  </style>
+  <script>
+    (function () {
+      var botao = document.getElementById('ctaFixo'), topo = document.querySelector('.hero-cta');
+      function ver() { botao.classList.toggle('visivel', topo.getBoundingClientRect().bottom < 0); }
+      addEventListener('scroll', ver, { passive: true }); ver();
     })();
   </script>
 </body>

@@ -12,6 +12,8 @@ let feito = false;
 async function garantirEsquema() {
   if (feito) return;
   for (const [c, d] of [
+    ['pais', "CHAR(2) NOT NULL DEFAULT 'BR'"],
+    ['ranking_oculto', 'TINYINT(1) NOT NULL DEFAULT 0'],
     ['status', "VARCHAR(20) NOT NULL DEFAULT 'ativo'"],
     ['is_admin', 'TINYINT(1) NOT NULL DEFAULT 0'],
     ['pix_titular', 'VARCHAR(120) NULL'],

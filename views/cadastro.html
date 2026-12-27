@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="/js/tema.js"></script>
+  <script src="/js/senha.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/transicao.css">
   <script src="/js/transicao.js"></script>
@@ -32,15 +33,16 @@
 
           <div class="form-group">
             <label for="email">E-mail *</label>
-            <input class="input" type="email" id="email" placeholder="seu@email.com" required autocomplete="email">
+            <input class="input" type="email" id="email" placeholder="exemplo@gmail.com" required autocomplete="email">
           </div>
 
           <div class="form-group">
             <label for="telefone">WhatsApp / Telefone com DDD *</label>
-            <input class="input" type="tel" id="telefone" placeholder="(71) 98216-3932" required autocomplete="tel">
+            <input class="input" type="tel" id="telefone" placeholder="(11) 91234-5678" required autocomplete="tel">
             <span class="form-hint">Usado para validação da conta e avisos de saque.</span>
           </div>
 
+          <div class="form-group"><label for="pais">País</label><select class="select" id="pais"></select></div>
           <div class="form-group">
             <label for="fonte_trafego">URL da fonte de tráfego *</label>
             <input class="input" type="url" id="fonte_trafego" placeholder="https://youtube.com/@seucanal ou https://seusite.com" required>
@@ -111,6 +113,7 @@
             email: document.getElementById('email').value,
             telefone: document.getElementById('telefone').value,
             fonte_trafego: document.getElementById('fonte_trafego').value,
+            pais: document.getElementById('pais').value,
             senha: document.getElementById('senha').value,
             aceite_privacidade: document.getElementById('aceite').checked,
             convite: convite || undefined
@@ -136,5 +139,6 @@
       }
     });
   </script>
+  <script src="/js/regiao.js"></script>
 </body>
 </html>

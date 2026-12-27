@@ -1,5 +1,4 @@
-const jwt = require('jsonwebtoken');
-const db = require('../db');
+const sessoes = require('../sessao');
 
 async function autenticar(req, res, next) {
   const token = req.cookies.token;
@@ -16,22 +15,25 @@ async function autenticar(req, res, next) {
   }
 
   try {
-    const dados = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-    try {
-      const [r] = await db.query('SELECT status, motivo_bloqueio FROM usuarios WHERE id = ?', [dados.id]);
-      if (r.length && r[0].status === 'bloqueado') {
-        res.clearCookie('token');
-        return isApi
-          ? res.status(403).json({ erro: 'Conta bloqueada.' + (r[0].motivo_bloqueio ? ' Motivo: ' + r[0].motivo_bloqueio : '') + ' Entre em contato com o suporte.', redirect: '/login' })
-          : res.redirect('/login');
-      }
-    } catch (_) { /* coluna ainda não migrada: segue */ }
-    req.usuario = dados;
+    const sessao = await sessoes.validar(token);
+    if (!sessao) {
+      res.clearCookie('token');
+      return isApi
+        ? res.status(401).json({ erro: 'Sessão expirada.', redirect: '/login' })
+        : res.redirect('/login');
+    }
+    const u = sessao.usuario;
+    if (u.status === 'bloqueado') {
+      res.clearCookie('token');
+      return isApi
+        ? res.status(403).json({ erro: 'Conta bloqueada.' + (u.motivo_bloqueio ? ' Motivo: ' + u.motivo_bloqueio : '') + ' Entre em contato com o suporte.', redirect: '/login' })
+        : res.redirect('/login');
+    }
+    req.usuario = sessao.dados;
     next();
   } catch (err) {
-    return isApi
-      ? res.status(401).json({ erro: 'Sessão expirada.', redirect: '/login' })
-      : res.redirect('/login');
+    console.error('Sessão:', err.message);
+    return res.status(503).json({ erro: 'Não foi possível conferir sua sessão. Tente de novo.' });
   }
 }
 
@@ -44,10 +46,9 @@ async function isAdmin(req, res, next) {
   const token = req.cookies && req.cookies.token;
   if (!token) return negar(401, 'Acesso restrito ao administrador.');
   try {
-    const dados = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-    const [r] = await db.query('SELECT id, nome, email, status, is_admin FROM usuarios WHERE id = ?', [dados.id]);
-    if (!r.length) return negar(401, 'Acesso restrito ao administrador.');
-    const u = r[0];
+    const sessao = await sessoes.validar(token);
+    if (!sessao) return negar(401, 'Acesso restrito ao administrador.');
+    const u = sessao.usuario;
     const admEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     const admin = Number(u.is_admin) === 1 || (admEmail && String(u.email).toLowerCase() === admEmail);
     if (!admin || u.status === 'bloqueado') return res.status(403).json({ erro: 'Acesso restrito ao administrador.' });

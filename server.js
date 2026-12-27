@@ -111,8 +111,8 @@ function paginaManutencao() {
 const LIVRES_NA_MANUTENCAO = ['/css/', '/img/', '/js/', '/favicon.png', '/robots.txt', '/login', '/login.html', '/auth/login', '/auth/logout', '/admin', '/api/admin', '/r/', '/api/step', '/safelink.js'];
 async function ehAdminLogado(req) {
   try {
-    const dados = require('jsonwebtoken').verify(req.cookies.token || '', process.env.JWT_SECRET, { algorithms: ['HS256'] });
-    const [r] = await db.query('SELECT email, is_admin, status FROM usuarios WHERE id = ?', [dados.id]);
+    const s = await require('./sessao').validar(req.cookies.token);
+    const r = s ? [s.usuario] : [];
     if (!r.length || r[0].status === 'bloqueado') return false;
     const adm = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
     return Number(r[0].is_admin) === 1 || (!!adm && String(r[0].email).toLowerCase() === adm);
@@ -168,14 +168,14 @@ Object.entries(institucionais).forEach(([nome, ativo]) => {
   app.get([`/${nome}`, `/${nome}.html`], paginaInstitucional(`${nome}.html`, ativo));
 });
 // Quem já está conectado vai direto para o painel, sem digitar os dados de novo
-app.get(['/login', '/login.html'], (req, res, next) => {
+app.get(['/login', '/login.html'], async (req, res, next) => {
   try {
     const token = req.cookies && req.cookies.token;
     if (token && !req.query.senha) {
-      require('jsonwebtoken').verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
-      return res.redirect('/dashboard');
+      if (await require('./sessao').validar(token)) return res.redirect('/dashboard');
+      res.clearCookie('token');
     }
-  } catch (_) { res.clearCookie('token'); }
+  } catch (_) { /* banco fora: mostra o login */ }
   next();
 });
 ['login', 'cadastro', 'dashboard', 'esqueci-senha', 'redefinir-senha'].forEach((nome) => {
@@ -250,6 +250,7 @@ app.use('/auth', semCache, seguranca.protegerOrigem, authRoutes);
 app.use('/links', semCache, seguranca.protegerOrigem, linksRoutes);
 app.use('/avisos', semCache, seguranca.protegerOrigem, avisosRoutes);
 app.use('/financeiro', semCache, seguranca.protegerOrigem, financeiroRoutes);
+app.use('/regiao', semCache, seguranca.protegerOrigem, require('./routes/ranking'));
 app.use('/conta', semCache, seguranca.protegerOrigem, contaRoutes);
 app.use('/', redirectRoutes);
 

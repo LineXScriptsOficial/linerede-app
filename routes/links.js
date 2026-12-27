@@ -5,6 +5,7 @@ const db = require('../db');
 const autenticar = require('../middleware/auth');
 const seguranca = require('../security');
 const cfgSite = require('../configuracoes');
+const { resolverPeriodo, somarDias } = require('../periodo');
 
 function obterDominioBase(req) {
   if (process.env.DOMINIO && process.env.DOMINIO.trim() !== '') {
@@ -177,7 +178,6 @@ router.put('/:id', autenticar, async (req, res) => {
   }
 });
 
-const PERIODOS_PERMITIDOS = [7, 14, 30, 90];
 const DIA_MS = 24 * 60 * 60 * 1000;
 
 function variacaoPct(atual, anterior) {
@@ -248,12 +248,82 @@ async function serieDiaria(usuarioId, dias) {
   };
 }
 
-// Série do gráfico do painel: /links/serie?dias=7|14|30|90
+// Dia e hora sempre no horário de Brasília, mesmo que o servidor esteja em outro fuso
+const BRASILIA = '-03:00';
+
+// Cliques, concluídos e ganhos do período escolhido. Um dia só sai por hora; vários dias, por dia.
+async function seriePeriodo(usuarioId, periodo, hoje, horaAtual) {
+  const umDia = periodo.de === periodo.ate;
+  const formato = umDia ? '%H' : '%Y-%m-%d';
+
+  const consultar = async (de, ate) => {
+    const [rows] = await db.query(
+      `SELECT DATE_FORMAT(CONVERT_TZ(c.criado_em, @@session.time_zone, ?), ?) AS chave,
+              COUNT(*) AS total,
+              COALESCE(SUM(CASE WHEN c.concluido = 1 AND c.valido = 1 THEN 1 ELSE 0 END), 0) AS validos,
+              COALESCE(SUM(c.ganho_gerado), 0) AS ganho
+       FROM cliques_log c
+       JOIN links l ON l.id = c.link_id
+       WHERE l.usuario_id = ?
+         AND c.criado_em >= CONVERT_TZ(?, ?, @@session.time_zone)
+         AND c.criado_em < CONVERT_TZ(?, ?, @@session.time_zone)
+       GROUP BY chave`,
+      [BRASILIA, formato, usuarioId, de + ' 00:00:00', BRASILIA, somarDias(ate, 1) + ' 00:00:00', BRASILIA]
+    );
+    return new Map(rows.map((r) => [r.chave, { total: Number(r.total), validos: Number(r.validos), ganho: Number(r.ganho) }]));
+  };
+  const somar = (mapa) => [...mapa.values()].reduce(
+    (acc, i) => ({ total: acc.total + i.total, validos: acc.validos + i.validos, ganho: acc.ganho + i.ganho }),
+    { total: 0, validos: 0, ganho: 0 }
+  );
+
+  const [mapa, mapaAnterior] = await Promise.all([
+    consultar(periodo.de, periodo.ate),
+    consultar(periodo.anteriorDe, periodo.anteriorAte)
+  ]);
+
+  const chaves = [];
+  if (umDia) {
+    // Hoje vai até a hora atual (no mínimo duas horas, para o gráfico ter uma linha)
+    const ultima = periodo.de === hoje ? Math.max(1, horaAtual) : 23;
+    for (let h = 0; h <= ultima; h++) chaves.push({ chave: String(h).padStart(2, '0'), label: String(h).padStart(2, '0') + 'h' });
+  } else {
+    for (let d = periodo.de; d <= periodo.ate; d = somarDias(d, 1)) {
+      chaves.push({ chave: d, label: d.slice(8, 10) + '/' + d.slice(5, 7) });
+    }
+  }
+  const serie = chaves.map(({ chave, label }) => ({ label, ...(mapa.get(chave) || { total: 0, validos: 0, ganho: 0 }) }));
+  const atual = somar(mapa);
+  const anterior = somar(mapaAnterior);
+
+  return {
+    periodo: periodo.periodo,
+    de: periodo.de,
+    ate: periodo.ate,
+    hoje,
+    por_hora: umDia,
+    serie,
+    atual,
+    anterior,
+    variacao: {
+      total: variacaoPct(atual.total, anterior.total),
+      validos: variacaoPct(atual.validos, anterior.validos),
+      ganho: variacaoPct(atual.ganho, anterior.ganho)
+    }
+  };
+}
+
+// Painel: /links/serie?periodo=mes_atual|mes_anterior|hoje|ontem|personalizado&de=AAAA-MM-DD&ate=AAAA-MM-DD
 router.get('/serie', autenticar, async (req, res) => {
   try {
-    const pedido = parseInt(req.query.dias, 10);
-    const dias = PERIODOS_PERMITIDOS.includes(pedido) ? pedido : 7;
-    res.json(await serieDiaria(req.usuario.id, dias));
+    const [[agora]] = await db.query(
+      "SELECT DATE_FORMAT(CONVERT_TZ(NOW(), @@session.time_zone, ?), '%Y-%m-%d %H') AS agora",
+      [BRASILIA]
+    );
+    const [hoje, hora] = agora.agora.split(' ');
+    const periodo = resolverPeriodo(String(req.query.periodo || ''), hoje, req.query.de, req.query.ate);
+    if (periodo.erro) return res.status(400).json({ erro: periodo.erro });
+    res.json(await seriePeriodo(req.usuario.id, periodo, hoje, Number(hora)));
   } catch (err) {
     console.error(err);
     res.status(500).json({ erro: 'Erro ao buscar o desempenho.' });

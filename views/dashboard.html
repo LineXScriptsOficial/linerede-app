@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="/js/tema.js"></script>
+  <script src="/js/senha.js"></script>
   <link rel="stylesheet" href="/css/style.css">
   <link rel="stylesheet" href="/css/dashboard.css">
   <link rel="stylesheet" href="/css/transicao.css">
@@ -92,6 +93,9 @@
           </button>
         </li>
         <li>
+          <button class="sidebar-link" data-tab="ranking" onclick="trocarAba('ranking', this)"><span class="sidebar-link-main"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 21V11M12 21V3M19 21v-7"/></svg>Ranking</span></button>
+        </li>
+        <li>
           <button class="sidebar-link" data-tab="suporte" onclick="trocarAba('suporte', this)">
             <span class="sidebar-link-main">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
@@ -132,6 +136,7 @@
               <span class="top-profile-saldo">Saldo disponível: <strong id="topbarSaldo">R$ 0,00</strong></span>
             </span>
           </button>
+          <button type="button" class="notif-btn" id="btnOlho" onclick="alternarSaldo()" aria-label="Ocultar valores"></button>
         </div>
         <div class="dash-topbar-actions">
           <button type="button" class="btn-novo-link compacto" onclick="trocarAba('criar')">
@@ -161,6 +166,21 @@
 
         <!-- ABA: DASHBOARD -->
         <section class="tab-panel active" id="tab-overview">
+          <div class="periodo-filtro">
+            <select class="select" id="filtroPeriodo" aria-label="Período" autocomplete="off">
+              <option value="mes_atual" selected>Mês atual</option>
+              <option value="mes_anterior">Mês anterior</option>
+              <option value="hoje">Hoje</option>
+              <option value="ontem">Ontem</option>
+              <option value="personalizado">Selecionar período</option>
+            </select>
+            <form class="periodo-datas" id="periodoDatas" hidden>
+              <label>De<input class="input" type="date" id="periodoDe" required></label>
+              <label>Até<input class="input" type="date" id="periodoAte" required></label>
+              <button type="submit" class="btn btn-primary">Aplicar</button>
+            </form>
+          </div>
+          <p id="saudacao" style="margin:0 0 14px;font-size:1.05rem;font-weight:600;"></p>
           <div class="kpi-grid">
             <div class="kpi-card">
               <div class="kpi-top">
@@ -168,21 +188,21 @@
                 <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
               </div>
               <div class="kpi-value" id="kpiSaldo">R$ 0,00</div>
-              <div class="kpi-sub" id="kpiGanhoHoje">R$ 0,00 ganhos hoje</div>
+              <div class="kpi-sub" id="kpiGanhoHoje">R$ 0,00 ganhos no período</div>
             </div>
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">Cliques hoje</span>
+                <span class="kpi-label">Cliques</span>
                 <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8-6 1.6L10 19z"/></svg></span>
               </div>
               <div class="kpi-value" id="kpiHoje">0</div>
-              <div class="kpi-sub" id="kpiHojeDelta">0 ontem</div>
+              <div class="kpi-sub" id="kpiHojeDelta">no período</div>
             </div>
 
             <div class="kpi-card">
               <div class="kpi-top">
-                <span class="kpi-label">Cliques no total</span>
+                <span class="kpi-label">Cliques concluídos</span>
                 <span class="kpi-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></span>
               </div>
               <div class="kpi-value" id="kpiValidos">0</div>
@@ -201,18 +221,12 @@
 
           <div class="panel-card stats-card">
             <div class="stats-head">
-              <h2 class="stats-title" id="statsLegenda">Performance dos Links (últimos 7 dias)</h2>
+              <h2 class="stats-title" id="statsLegenda">Performance dos Links</h2>
               <div class="stats-controls">
                 <div class="seg" id="segMetrica" role="tablist" aria-label="O que mostrar no gráfico">
                   <button type="button" class="seg-btn active" data-metrica="total">Cliques</button>
                   <button type="button" class="seg-btn" data-metrica="validos">Concluídos</button>
                   <button type="button" class="seg-btn" data-metrica="ganho">Ganhos</button>
-                </div>
-                <div class="seg" id="segPeriodo" aria-label="Período do gráfico">
-                  <button type="button" class="seg-btn active" data-dias="7">7d</button>
-                  <button type="button" class="seg-btn" data-dias="14">14d</button>
-                  <button type="button" class="seg-btn" data-dias="30">30d</button>
-                  <button type="button" class="seg-btn" data-dias="90">90d</button>
                 </div>
               </div>
             </div>
@@ -223,8 +237,8 @@
 
             <div class="stats-foot">
               <div><span>Total no período</span><strong id="statsTotal">0</strong></div>
-              <div><span>Média por dia</span><strong id="statsMedia">0</strong></div>
-              <div><span>Melhor dia</span><strong id="statsMelhor">-</strong></div>
+              <div><span id="statsMediaRotulo">Média por dia</span><strong id="statsMedia">0</strong></div>
+              <div><span id="statsMelhorRotulo">Melhor dia</span><strong id="statsMelhor">-</strong></div>
               <div><span>Período anterior</span><span class="delta neutro" id="statsDelta">sem comparação</span></div>
             </div>
           </div>
@@ -481,6 +495,14 @@
               <div id="perfilMsg" class="alert"></div>
             </form>
           </div>
+          <div class="panel-card estreito">
+            <div class="panel-header"><h3>Tamanho da letra</h3>
+              <select class="select" id="tamanhoLetra" aria-label="Tamanho da letra" style="max-width:200px"><option value="0.9">Pequena</option><option value="1">Normal</option><option value="1.12">Grande</option><option value="1.25">Muito grande</option></select></div>
+          </div>
+          <div class="panel-card estreito">
+            <div class="panel-header"><div><h3>País e idioma</h3><p>Define sua bandeira local</p></div></div>
+            <div style="display:flex;align-items:center;gap:10px"><span id="minhaBandeira"></span><select class="select" id="pais" aria-label="País" style="flex:1"></select></div>
+          </div>
         </section>
 
         <!-- ABA: NÍVEL, SELO E VERIFICAÇÃO -->
@@ -593,6 +615,17 @@
         </section>
 
         <!-- ABA: SUPORTE -->
+        <section class="tab-panel" id="tab-ranking">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div><h2>Classificação de usuários</h2><p>Ordene por saldo, cliques ou links encurtados</p></div>
+              <div style="display:flex;gap:8px"><button type="button" data-escopo="local">Meu país</button><button type="button" data-escopo="universal">Universal</button></div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px"><button type="button" data-por="saldo">Saldo</button><button type="button" data-por="cliques">Cliques</button><button type="button" data-por="links">Links</button></div>
+            <div id="rankLista"></div>
+          </div>
+        </section>
+
         <section class="tab-panel" id="tab-suporte">
           <div class="panel-card estreito">
             <div class="panel-header">
@@ -683,6 +716,7 @@
       convites: 'Convide e Ganhe',
       conta: 'Nível e Verificação',
       perfil: 'Configurações',
+      ranking: 'Ranking',
       suporte: 'Suporte'
     };
     const SUBTITULOS_ABAS = {
@@ -702,7 +736,8 @@
     let usuarioAtual = null;
     let filtroStatus = 'todos';
     let ordemLinks = 'recentes';
-    const grafico = { dias: 7, metrica: 'total', dados: null };
+    const grafico = { periodo: 'mes_atual', de: '', ate: '', metrica: 'total', dados: null, pedido: 0 };
+    let cpmPadrao = 0;
     const NOMES_METRICA = { total: 'Cliques', validos: 'Cliques concluídos', ganho: 'Ganhos' };
 
     const el = (id) => document.getElementById(id);
@@ -710,6 +745,73 @@
     function fmtMoeda(val) {
       return 'R$ ' + Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
+
+    function valoresOcultos() {
+      try { return localStorage.getItem('ocultarValores') === '1'; } catch (_) { return false; }
+    }
+    function pintarOlho() {
+      const oculto = valoresOcultos();
+      el('btnOlho').innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (oculto ? '<path d="M3 3l18 18"/>' : '') + '</svg>';
+      el('btnOlho').setAttribute('aria-label', oculto ? 'Mostrar valores' : 'Ocultar valores');
+    }
+    // Esconde só na tela: troca os textos "R$ 0,00" sem mexer nos dados
+    const valoresReais = new WeakMap();
+    let esperaMostrar = null;
+    function mascarar(raiz) {
+      if (!valoresOcultos()) return;
+      const andar = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT);
+      for (let n = raiz.nodeType === 3 ? raiz : andar.nextNode(); n; n = andar.nextNode()) {
+        if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) continue;
+        const novo = n.nodeValue.replace(/R\$\s?-?\d[\d.]*(,\d+)?/g, 'R$ ••••');
+        if (novo !== n.nodeValue) { valoresReais.set(n, n.nodeValue); n.nodeValue = novo; }
+      }
+    }
+    function revelar() {
+      const andar = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = andar.nextNode(); n; n = andar.nextNode()) {
+        if (valoresReais.has(n) && n.nodeValue.includes('••••')) n.nodeValue = valoresReais.get(n);
+      }
+    }
+    new MutationObserver((mudancas) => {
+      mudancas.forEach(m => m.type === 'characterData' ? mascarar(m.target) : m.addedNodes.forEach(mascarar));
+    }).observe(document.documentElement, { subtree: true, childList: true, characterData: true });
+
+    function alternarSaldo() {
+      // Clicar de novo durante a espera cancela e continua escondido
+      if (esperaMostrar) { clearTimeout(esperaMostrar); esperaMostrar = null; el('btnOlho').style.opacity = ''; return; }
+      try {
+        if (!valoresOcultos()) {
+          localStorage.setItem('ocultarValores', '1');
+          mascarar(document.body);
+          pintarOlho();
+          return;
+        }
+        el('btnOlho').style.opacity = '.4';
+        esperaMostrar = setTimeout(() => {
+          esperaMostrar = null;
+          el('btnOlho').style.opacity = '';
+          localStorage.setItem('ocultarValores', '0');
+          revelar();
+          pintarOlho();
+        }, 1000);
+      } catch (_) { /* navegador sem armazenamento */ }
+    }
+
+    const SAUDACOES = {
+      madrugada: ['Acordado a essa hora, {n}?', 'Boa madrugada, {n}. O sono pode esperar, né?', 'Madrugando por aqui, {n}?'],
+      manha: ['Bom dia, {n}! Já tomou café?', 'Bom dia, {n}. Bora ver como foi a noite.', 'Bom dia, {n}! Dia novo, link novo?'],
+      tarde: ['Boa tarde, {n}! Como tá o dia?', 'Boa tarde, {n}. Passando pra conferir os cliques?', 'Boa tarde, {n}! Já almoçou?'],
+      noite: ['Boa noite, {n}. Vamos ver o que rendeu hoje.', 'Boa noite, {n}! Fechando o dia por aqui?', 'Boa noite, {n}. A galera tá on agora, bora postar?']
+    };
+    function pintarSaudacao() {
+      const agora = new Date(), h = agora.getHours();
+      const lista = SAUDACOES[h < 5 ? 'madrugada' : h < 12 ? 'manha' : h < 18 ? 'tarde' : 'noite'];
+      const nome = String((usuarioAtual && usuarioAtual.nome) || '').trim().split(/\s+/)[0];
+      const frase = lista[agora.getDate() % lista.length];
+      el('saudacao').textContent = nome ? frase.replace('{n}', nome) : frase.replace(', {n}', '');
+    }
+    setInterval(pintarSaudacao, 30000);
+    document.addEventListener('DOMContentLoaded', () => { mascarar(document.body); pintarOlho(); pintarSaudacao(); });
 
     function fmtNumero(val) {
       return Number(val || 0).toLocaleString('pt-BR');
@@ -750,6 +852,7 @@
       if (tab === 'saques') return carregarSaques();
       if (tab === 'convites') return carregarConvites();
       if (tab === 'conta') return carregarConta();
+      if (tab === 'ranking') return LRRanking();
     }
 
     // ---------- Convide e Ganhe ----------
@@ -972,6 +1075,7 @@
         const u = dados.usuario;
         usuarioAtual = u;
         atualizarIdentidade();
+        pintarSaudacao();
         atualizarSaldo(u.saldo);
 
         el('perfilNome').value = u.nome || '';
@@ -1005,21 +1109,24 @@
       if (d.erro) return;
 
       atualizarSaldo(d.saldo_disponivel);
-      el('kpiGanhoHoje').textContent = `${fmtMoeda(d.ganho_hoje || 0)} ganhos hoje`;
-      el('kpiHoje').textContent = fmtNumero(d.cliques_hoje);
-      el('kpiValidos').textContent = fmtNumero(d.total_cliques);
-      el('kpiConclusao').textContent = `${d.taxa_conclusao || 0}% concluíram as etapas`;
-      el('kpiEcpm').textContent = fmtMoeda(d.ecpm_real || 0);
+      cpmPadrao = Number(d.ecpm_real || 0);
+      pintarCartoes();
+    }
 
-      const hoje = Number(d.cliques_hoje || 0);
-      const ontem = Number(d.cliques_ontem || 0);
-      const dv = deltaHtml(variacao(hoje, ontem));
-      const sub = el('kpiHojeDelta');
-      if (dv.classe === 'neutro') {
-        sub.textContent = `${fmtNumero(ontem)} ontem`;
-      } else {
-        sub.innerHTML = `<span class="${dv.classe}">${dv.texto}</span> ${fmtNumero(ontem)} ontem`;
-      }
+    // Cartões do topo: sempre do período escolhido (o saldo é o atual)
+    function pintarCartoes() {
+      const d = grafico.dados;
+      if (!d) return;
+      const { total, validos, ganho } = d.atual;
+      el('kpiGanhoHoje').textContent = `${fmtMoeda(ganho)} ganhos no período`;
+      el('kpiHoje').textContent = fmtNumero(total);
+      el('kpiValidos').textContent = fmtNumero(validos);
+      el('kpiConclusao').textContent = `${total ? Math.min(100, Math.round((validos / total) * 100)) : 0}% concluíram as etapas`;
+      el('kpiEcpm').textContent = fmtMoeda(validos ? (ganho / validos) * 1000 : cpmPadrao);
+
+      const dv = deltaHtml(d.variacao.total);
+      const antes = `${fmtNumero(d.anterior.total)} antes`;
+      el('kpiHojeDelta').innerHTML = dv.classe === 'neutro' ? antes : `<span class="${dv.classe}">${dv.texto}</span> ${antes}`;
     }
 
     // ---------- Dashboard: gráfico de desempenho ----------
@@ -1028,11 +1135,18 @@
     }
 
     async function carregarGrafico() {
-      const resp = await fetch('/links/serie?dias=' + grafico.dias, { headers: { Accept: 'application/json' } });
+      const pedido = ++grafico.pedido;
+      const qs = new URLSearchParams({ periodo: grafico.periodo });
+      if (grafico.periodo === 'personalizado') { qs.set('de', grafico.de); qs.set('ate', grafico.ate); }
+      const resp = await fetch('/links/serie?' + qs, { headers: { Accept: 'application/json' } });
       if (resp.status === 401) return (window.location.href = '/login');
       const d = await resp.json();
-      if (d.erro) return;
+      if (pedido !== grafico.pedido) return; // o usuário já trocou de período
+      if (d.erro) return mostrarToast(d.erro);
       grafico.dados = d;
+      // o calendário não deixa escolher datas futuras
+      el('periodoDe').max = el('periodoAte').max = d.hoje;
+      pintarCartoes();
       desenharGrafico();
     }
 
@@ -1089,7 +1203,12 @@
       // Título e resumo abaixo do gráfico
       const total = Number(d.atual[k] || 0);
       const titulos = { total: 'Performance dos Links', validos: 'Cliques concluídos', ganho: 'Ganhos' };
-      el('statsLegenda').textContent = `${titulos[k]} (últimos ${d.dias} dias)`;
+      const dataCurta = (s) => s.split('-').reverse().join('/');
+      const nomes = { mes_atual: 'mês atual', mes_anterior: 'mês anterior', hoje: 'hoje', ontem: 'ontem' };
+      const nomePeriodo = nomes[d.periodo] || (d.de === d.ate ? dataCurta(d.de) : `${dataCurta(d.de)} a ${dataCurta(d.ate)}`);
+      el('statsLegenda').textContent = `${titulos[k]} (${nomePeriodo})`;
+      el('statsMediaRotulo').textContent = d.por_hora ? 'Média por hora' : 'Média por dia';
+      el('statsMelhorRotulo').textContent = d.por_hora ? 'Melhor hora' : 'Melhor dia';
       el('statsTotal').textContent = fmtValorGrafico(total);
       const dv = deltaHtml(d.variacao[k]);
       const badge = el('statsDelta');
@@ -1112,7 +1231,7 @@
       const y = (v) => m.t + (H - m.t - m.b) * (1 - v / teto);
       const base = y(0);
 
-      let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NOMES_METRICA[k]} por dia">`;
+      let svg = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${NOMES_METRICA[k]} por ${d.por_hora ? 'hora' : 'dia'}">`;
       svg += '<defs><linearGradient id="chartFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--n-bd)" stop-opacity="0.5"/><stop offset="0.55" style="stop-color:var(--n-8a)" stop-opacity="0.2"/><stop offset="1" style="stop-color:var(--n-6a)" stop-opacity="0.03"/></linearGradient></defs>';
 
       for (let j = 0; j <= 4; j++) {
@@ -1179,7 +1298,20 @@
     }
 
     ligarSeletor('segMetrica', 'metrica', (v) => { grafico.metrica = v; desenharGrafico(); });
-    ligarSeletor('segPeriodo', 'dias', (v) => { grafico.dias = parseInt(v, 10); carregarGrafico(); });
+    el('filtroPeriodo').addEventListener('change', (e) => {
+      const personalizado = e.target.value === 'personalizado';
+      el('periodoDatas').hidden = !personalizado;
+      if (personalizado) return; // só busca depois de "Aplicar"
+      grafico.periodo = e.target.value;
+      carregarGrafico();
+    });
+    el('periodoDatas').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const de = el('periodoDe').value, ate = el('periodoAte').value;
+      if (de > ate) return mostrarToast('A data inicial deve ser antes da data final.');
+      Object.assign(grafico, { periodo: 'personalizado', de, ate });
+      carregarGrafico();
+    });
 
     let redimTimer = null;
     window.addEventListener('resize', () => {
@@ -1598,5 +1730,8 @@
 })();
 </script>
   <script src="/js/tabelas.js"></script>
+  <script src="/js/qrcode.js"></script>
+  <script src="/js/extras.js"></script>
+  <script src="/js/regiao.js"></script>
 </body>
 </html>

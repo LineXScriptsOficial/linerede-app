@@ -4,7 +4,6 @@ const db = require('../db');
 const indicacao = require('../indicacao');
 const seg = require('../security');
 const cfg = require('../config');
-const jwt = require('jsonwebtoken');
 const blogArtigos = require('../blogArtigos');
 const cfgSite = require('../configuracoes');
 const contaServico = require('../contaServico');
@@ -107,7 +106,7 @@ router.get('/r/:slug', async (req, res) => {
     try {
       const t = req.cookies && req.cookies.token;
       if (t) {
-        const dados = jwt.verify(t, process.env.JWT_SECRET);
+        const dados = require('../sessao').ler(t);
         if (dados && Number(dados.id) === Number(link.usuario_id)) { valido = 0; motivo = 'auto_clique'; }
       }
     } catch (_) { /* cookie inválido: ignora */ }
